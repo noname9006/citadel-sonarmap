@@ -1,0 +1,593 @@
+<meta charset="utf-8">
+<title>Sonar Map Live</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jura:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: the live map is the page; a control strip under it, then a short reading column. Single dark HUD look on purpose. */
+:root{
+  color-scheme: dark;
+  --void:#070c0d; --panel:#0e1719; --line:#1f2f31;
+  --bp:#86ded3; --bp-dim:#3b6862; --amber:#f29a2e; --friend:#62e08e; --enemy:#ff4d3f; --cold:#8197ab;
+  --text:#dbe6e4; --muted:#8ea4a1;
+  --f-display:"Jura","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--void);color:var(--text);font:15px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1320px;margin:0 auto;display:grid;gap:16px}
+header{padding-block:32px 4px;display:grid;gap:10px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow i{display:inline-block;width:18px;height:2px;background:var(--enemy);transform:skewX(-30deg)}
+.eyebrow a{color:var(--bp)}
+h1{font:700 clamp(30px,5vw,48px)/1.05 var(--f-display);margin:0}
+h2{font:700 22px/1.2 var(--f-display);margin:0}
+p{margin:0}
+.lead{max-width:72ch;color:var(--text)}
+.stage{overflow-x:auto;border:1px solid var(--line)}
+[hidden]{display:none!important}
+.vp{position:relative;min-width:880px;aspect-ratio:16/9;background:var(--void)}
+.vp canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cv{touch-action:pan-y;cursor:grab;outline:none}
+.controls input[type=range]{width:140px;accent-color:var(--amber)}
+.controls output{font:600 12px var(--f-mono);color:var(--amber);min-width:3.5em;font-variant-numeric:tabular-nums}
+@keyframes pingpulse{0%{box-shadow:0 0 0 0 rgba(242,154,46,.6)}70%{box-shadow:0 0 0 12px rgba(242,154,46,0)}100%{box-shadow:0 0 0 0 rgba(242,154,46,0)}}
+.controls button.ready{animation:pingpulse 1.6s ease-out infinite;background:#2a1c0c}
+@media (prefers-reduced-motion:reduce){.controls button.ready{animation:none}}
+#cv:active{cursor:grabbing}
+#cv:focus-visible{box-shadow:inset 0 0 0 2px var(--amber)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls button,.controls select{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:var(--panel);
+  border:1px solid var(--line);padding:10px 14px;cursor:pointer}
+.controls button:hover{border-color:var(--bp-dim)}
+.controls button:focus-visible,.controls select:focus-visible{outline:2px solid var(--bp);outline-offset:2px}
+.controls button.primary{border-color:var(--amber);color:var(--amber)}
+.controls button[aria-pressed="true"]{border-color:var(--bp);color:var(--bp)}
+.controls .sp{flex:1}
+.k{font:600 11px var(--f-mono);border:1px solid var(--bp-dim);border-bottom-width:2px;padding:1px 6px;color:var(--bp);white-space:nowrap}
+.keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted)}
+.keys span{display:flex;gap:6px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;padding-top:20px}
+.cols > div{display:grid;gap:10px;align-content:start;min-width:0}
+ul{margin:0;padding-left:1.1em;display:grid;gap:6px;color:var(--muted)}
+ul b{color:var(--text);font-weight:600}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow"><i></i>The Citadel · Sonar Ping · dynamic prototype<i></i> <a href="../">Static concept and decisions</a></div>
+  <h1>Sonar Map Live</h1>
+  <p class="lead">A running version of the sonar map in a Gallows-like shaft. Fly ALPHA, fire the ping, and watch the wave draw the walls, enemies light up, freeze and cool. Squadmates fly and fight on their own. Click the map first so it takes the keys.</p>
+</header>
+
+<div class="stage"><div class="vp"><canvas id="gl" hidden aria-hidden="true"></canvas><canvas id="cv" tabindex="0" aria-label="Live sonar map. Click to focus; Shift and arrow or WASD keys fly the ship, F pings, M switches between sonar map and flight view, mouse drag orbits, wheel zooms."></canvas></div></div>
+
+<div class="controls">
+  <button id="b-ping" class="primary">Ping <span class="k">F</span></button>
+  <button id="b-map" aria-pressed="true">Sonar map <span class="k">M</span></button>
+  <button id="b-pause" aria-pressed="false">Pause <span class="k">Space</span></button>
+  <label for="b-speed" class="k" style="border:0;color:var(--muted)">SIM SPEED</label>
+  <input type="range" id="b-speed" min="0.25" max="3" step="0.25" value="1"><output id="speed-out" for="b-speed">1×</output>
+  <button id="b-view">Reset view</button>
+  <button id="b-reset">Restart</button>
+  <span class="sp"></span>
+</div>
+<div class="keys">
+  <span><span class="k">Shift</span> thrust</span>
+  <span><span class="k">← → / A D</span> yaw</span>
+  <span><span class="k">↑ ↓ / W S</span> pitch, full loops</span>
+  <span><span class="k">F</span> ping (module key)</span>
+  <span><span class="k">M</span> sonar map / flight view</span>
+  <span><span class="k">Drag</span> orbit</span>
+  <span><span class="k">Wheel</span> zoom</span>
+</div>
+
+<div class="cols">
+  <div>
+    <h2>What to try</h2>
+    <ul>
+      <li><b>Ping, then wait.</b> The wave sweeps out to 6.7 km over 6 s and draws the walls. At 6 s enemies in range go red through walls for 6 s, then freeze and cool from orange to grey by 26 s, when the ping is ready again.</li>
+      <li><b>Let the sonar go idle.</b> After the reveal (12 s) the map shrinks to what ALPHA can actually see: 4.01 km, and nothing behind a pillar or around a corner. Turn and fly, and the lit area follows your line of sight.</li>
+      <li><b>Fly away from scanned walls.</b> The blueprint stays. Walls you have scanned or seen but cannot see right now stay on the map, blurred and grey. While the sonar is active, the inner dashed ring marks your normal sight range.</li>
+      <li><b>Switch to the flight view (M).</b> The same shaft in 3D from behind ALPHA, with callsign tags over ships. Enemies you have seen or pinged keep their markers through walls, and the ping wave shows as a growing sphere.</li>
+      <li><b>Fly into a pillar.</b> ALPHA bounces off and the screen edge flashes CONTACT. The ship turns freely on both axes and keeps its attitude when you let go of the keys.</li>
+      <li><b>Watch HOTEL.</b> The Skoll cloaks every 30 s. When it drops out of sight it leaves a cooling marker, and a ping cannot reveal it while cloaked.</li>
+      <li><b>Watch the squad list.</b> States switch between CALM, ENGAGING and TARGETED as enemies come within lock range. Hull drains while targeted.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Simplified in the prototype</h2>
+    <ul>
+      <li>Other ships fly scripted loops and pass through walls; there is no real combat. ALPHA bounces off pillars, trusses, walls and the shaft floor like hard rubber.</li>
+      <li>Line of sight is checked against pillars, trusses and the west wall as simple boxes, from ALPHA to the middle of each wall piece. Squadmates do not share their own sight.</li>
+      <li>Lock range is 3.2 km for everyone. Hull loss and repair rates are placeholders.</li>
+      <li>Key letters F and M are placeholders for whatever the game binds.</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const C={void:"#070c0d",panel:"#0e1719",line:"#1f2f31",bp:"#86ded3",bpd:"#3b6862",amber:"#f29a2e",friend:"#62e08e",enemy:"#ff4d3f",warm:"#ffa23a",cold:"#8197ab",text:"#dbe6e4",muted:"#8ea4a1"};
+const W=1600,H=900,F=1150;
+const R0=4.01, RB=6.7, CYCLE=6, REVEAL=6, READY=26, COOL=14, LOCK=3.2;
+const MONO="'IBM Plex Mono',ui-monospace,Consolas,monospace", DISP="'Jura','Segoe UI',sans-serif";
+
+function mix(a,b,k){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=(pa>>16)*(1-k)+(pb>>16)*k,g=(pa>>8&255)*(1-k)+(pb>>8&255)*k,bl=(pa&255)*(1-k)+(pb&255)*k;return "#"+[r,g,bl].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");}
+function ghostColor(h){ return h>0.5? mix(C.warm,C.enemy,(h-.5)*2) : mix(C.cold,C.warm,h*2); }
+const FOGLINE=mix(C.bp,C.cold,.65);
+const hypot3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+
+/* ---------- geometry ---------- */
+const raw=[], solids=[];
+function L(a,b){raw.push([a,b]);}
+function box(x0,x1,y0,y1,z0,z1,ring){
+  for(const x of [x0,x1])for(const z of [z0,z1])L([x,y0,z],[x,y1,z]);
+  const lv=[y0,y1]; if(ring){for(let y=Math.ceil(y0/ring)*ring;y<y1;y+=ring)lv.push(y);}
+  for(const y of lv){L([x0,y,z0],[x1,y,z0]);L([x1,y,z0],[x1,y,z1]);L([x1,y,z1],[x0,y,z1]);L([x0,y,z1],[x0,y,z0]);}
+  solids.push([x0,x1,y0,y1,z0,z1]);
+}
+function pillar(x,z,w,ring){box(x-w,x+w,-7,7,z-w,z+w,ring||1.5);}
+pillar(-3.4,2.6,.8); pillar(2.9,4.3,1.1); pillar(4.6,-2.2,.65); pillar(-1.4,-4.1,.95);
+pillar(-8.6,6.5,1.4,2); pillar(9.6,5.2,1.2,2); pillar(7.6,-8.4,1.5,2); pillar(-9.5,-5.5,1.1,2); pillar(1.5,11,1.6,2);
+pillar(12.5,-3,1.3,2); pillar(-3,-11,1.4,2); pillar(-12,1,1.2,2); pillar(6,12.5,1.1,2);
+box(-2.6,1.8,1.05,1.45,3.0,3.4,0); box(3.3,4.2,-.6,-.2,-1.5,3.3,0); box(-1.0,4.0,-2.9,-2.5,-3.9,-2.6,0);
+box(-2.8,-1.7,3.1,3.5,-3.4,1.9,0); box(-8.0,-4.0,-1.2,-.8,3.0,5.9,0); box(3.9,8.8,2.6,3.0,4.6,5.0,0);
+box(8.4,11.3,-1.5,-1.1,-3.2,-2.8,0); box(-11,-8.5,.5,.9,-5.7,-5.3,0);
+const WX=-5.8; solids.push([WX-.05,WX+.05,-7,7,-11,11]);
+for(let z=-11;z<=11;z+=2)L([WX,-7,z],[WX,7,z]);
+for(let y=-7;y<=7;y+=1.75)L([WX,y,-11],[WX,y,11]);
+for(let x=-14;x<=14;x+=2)L([x,-7,-14],[x,-7,14]);
+for(let z=-14;z<=14;z+=2)L([-14,-7,z],[14,-7,z]);
+L([-5.8,4.2,-6],[9.6,1.0,5.2]); L([-5.8,2.6,-8],[9.6,-.4,5.2]); L([-5.8,-1.5,7],[7.6,-3.0,-8.4]); L([-12,3,1],[12.5,2,-3]);
+// split into short pieces
+const pcs=[]; for(const [a,b] of raw){const len=hypot3(a,b),n=Math.max(1,Math.ceil(len/.35));for(let i=0;i<n;i++){const k0=i/n,k1=(i+1)/n;pcs.push(a[0]+(b[0]-a[0])*k0,a[1]+(b[1]-a[1])*k0,a[2]+(b[2]-a[2])*k0,a[0]+(b[0]-a[0])*k1,a[1]+(b[1]-a[1])*k1,a[2]+(b[2]-a[2])*k1);}}
+const NP=pcs.length/6, PC=new Float32Array(pcs), scanned=new Uint8Array(NP), scanT=new Float32Array(NP), vis=new Uint8Array(NP);
+
+function segHitsBox(a,b,bx){let t0=0,t1=1;for(let k=0;k<3;k++){const d=b[k]-a[k],lo=bx[2*k],hi=bx[2*k+1];if(Math.abs(d)<1e-9){if(a[k]<lo||a[k]>hi)return false;}else{let ta=(lo-a[k])/d,tb=(hi-a[k])/d;if(ta>tb){const q=ta;ta=tb;tb=q;}if(ta>t0)t0=ta;if(tb<t1)t1=tb;if(t0>t1)return false;}}return true;}
+function los(a,b){for(const bx of solids)if(segHitsBox(a,b,bx))return false;return true;}
+
+/* ---------- actors ---------- */
+function actor(id,ship,c,a,w,ph,extra){return Object.assign({id,ship,c,a,w,ph,p:[0,0,0],v:[0,0,0]},extra||{});}
+function place(e,t){const f=(tt,o)=>{o[0]=e.c[0]+e.a[0]*Math.sin(e.w*tt+e.ph);o[1]=e.c[1]+e.a[1]*Math.sin(.7*e.w*tt+e.ph*1.3);o[2]=e.c[2]+e.a[2]*Math.cos(e.w*tt+e.ph);};
+  const q=[0,0,0];f(t,e.p);f(t+.1,q);for(let k=0;k<3;k++)e.v[k]=(q[k]-e.p[k])/.1;}
+let SQUAD,ENEMY,ME,sim,cam;
+function reset(){
+  SQUAD=[
+    actor("BRAVO","RUNE",[1.2,1,3.2],[3.4,1.2,3.0],.085,.4,{hp:.86}),
+    actor("CHARLIE","VEKTR",[-2.4,-1.6,-1.2],[1.1,.4,1.1],.07,2.0,{hp:1}),
+    actor("DELTA","SERAPH",[-7,3,9],[3.0,1.0,2.5],.075,1.1,{hp:.55}),
+    actor("ECHO","ACOLYTE",[15,-2,-13],[4,1,3],.05,3.0,{hp:.7})
+  ];
+  ENEMY=[
+    actor("FOXTROT","JACKAL",[3,2,4.4],[3,1.4,2.6],.1,.9),
+    actor("GOLF","CONDOR",[5,-2.4,.5],[2.5,.8,2.2],.075,2.4),
+    actor("HOTEL","SKOLL",[-1,3.6,-4],[4,1.2,3.4],.085,4.1,{cloakPeriod:30,cloakFrom:18}),
+    actor("INDIA","ONAGER",[-3.6,-3.4,3],[.4,.2,.4],.05,0),
+    actor("JULIET","MORSUS",[-6.5,3.4,7.2],[2.2,.8,2],.09,1.7)
+  ];
+  ENEMY.forEach(e=>Object.assign(e,{revUntil:-1,seen:false,lsp:[0,0,0],lsv:[0,0,0],lst:0,hot:false,cloaked:false,thru:false,tgt:null}));
+  ME={id:"ALPHA",ship:"SERAPH",p:[0,0,0],f:[Math.sin(.35),0,Math.cos(.35)],u:[0,1,0],v:[0,0,0],s:0,wy:0,wp:0};
+  sim={t:0,ping:null,sensorR:R0,front:-1,mapR:R0,active:false,clock:23*60+52,paused:false,speed:+document.getElementById("b-speed").value||1,map:true};
+  cam={yaw:-28*Math.PI/180,pitch:27*Math.PI/180,D:23,tx:0,ty:0,tz:0};
+  scanned.fill(0); vis.fill(0);
+  step(.001,true); // place everyone and work out what ALPHA can see; the ping waits for the player
+}
+
+/* ---------- input ---------- */
+const keys=new Set();
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+// physical key positions (e.code), so any keyboard layout works; WASD mirrors the arrows
+const KEYMAP={ArrowLeft:"ArrowLeft",KeyA:"ArrowLeft",ArrowRight:"ArrowRight",KeyD:"ArrowRight",ArrowUp:"ArrowUp",KeyW:"ArrowUp",ArrowDown:"ArrowDown",KeyS:"ArrowDown",ShiftLeft:"Shift",ShiftRight:"Shift"};
+cv.addEventListener("keydown",e=>{
+  const c=e.code;
+  if(c==="KeyF"){firePing();return;}
+  if(c==="KeyM"){toggleMap();return;}
+  if(c==="Space"){e.preventDefault();togglePause();return;}
+  const k=KEYMAP[c]; if(!k)return;
+  e.preventDefault(); keys.add(k);
+});
+cv.addEventListener("keyup",e=>{const k=KEYMAP[e.code];if(k)keys.delete(k);});
+cv.addEventListener("blur",()=>keys.clear());
+let drag=null;
+const fly={yaw:0,pitch:.22,dist:.9};
+cv.addEventListener("pointerdown",e=>{cv.focus();drag={x:e.clientX,y:e.clientY,yaw:sim.map?cam.yaw:fly.yaw,pitch:sim.map?cam.pitch:fly.pitch};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const s=W/cv.clientWidth,dx=(e.clientX-drag.x)*s,dy=(e.clientY-drag.y)*s;
+  if(sim.map){cam.yaw=drag.yaw+dx*.005;cam.pitch=Math.max(.08,Math.min(1.35,drag.pitch+dy*.004));}
+  else{fly.yaw=drag.yaw-dx*.005;fly.pitch=Math.max(-.6,Math.min(1.2,drag.pitch+dy*.004));}});
+cv.addEventListener("pointerup",()=>drag=null); cv.addEventListener("pointercancel",()=>drag=null);
+cv.addEventListener("wheel",e=>{e.preventDefault();const k=Math.exp(e.deltaY*.0012);if(sim.map)cam.D=Math.max(10,Math.min(48,cam.D*k));else fly.dist=Math.max(.3,Math.min(4,fly.dist*k));},{passive:false});
+
+function firePing(){ if(sim.ping===null||sim.ping>=READY){sim.ping=0;} }
+function toggleMap(){sim.map=!sim.map;syncView();}
+function syncView(){const b=document.getElementById("b-map");b.setAttribute("aria-pressed",String(sim.map));b.innerHTML=(sim.map?"Sonar map":"Flight view")+' <span class="k">M</span>';document.getElementById("gl").hidden=sim.map;}
+function togglePause(){sim.paused=!sim.paused;document.getElementById("b-pause").setAttribute("aria-pressed",String(sim.paused));}
+document.getElementById("b-ping").onclick=()=>{firePing();cv.focus();};
+document.getElementById("b-map").onclick=()=>{toggleMap();cv.focus();};
+document.getElementById("b-pause").onclick=()=>{togglePause();cv.focus();};
+document.getElementById("b-speed").oninput=e=>{sim.speed=+e.target.value;document.getElementById("speed-out").textContent=sim.speed+"×";};
+document.getElementById("b-view").onclick=()=>{cam.yaw=-28*Math.PI/180;cam.pitch=27*Math.PI/180;cam.D=23;fly.yaw=0;fly.pitch=.22;fly.dist=.9;cv.focus();};
+document.getElementById("b-reset").onclick=()=>{reset();syncView();cv.focus();};
+
+/* ---------- vectors, flight constants, rubber walls ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len=a=>Math.hypot(a[0],a[1],a[2]), norm=a=>{const l=len(a)||1;return scl(a,1/l);};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const TURN=1.3, ANG=4, ACC=.22, BRAKE=.13, GRIP=1.1, VMAX=.3212, RAD=.07, BOUNCE=.55; // km, s; Seraph top speed 321 m/s
+let bumpT=-9;
+function collide(p,v){
+  const bounce=n=>{const vn=dot(v,n);if(vn<0){for(let k=0;k<3;k++)v[k]-=(1+BOUNCE)*vn*n[k];if(-vn>.03)bumpT=sim.t;}};
+  for(const b of solids){
+    const q=[Math.max(b[0],Math.min(b[1],p[0])),Math.max(b[2],Math.min(b[3],p[1])),Math.max(b[4],Math.min(b[5],p[2]))];
+    const d=sub(p,q),dl=len(d);
+    if(dl>=RAD)continue;
+    let n;
+    if(dl>1e-6)n=scl(d,1/dl);
+    else{ // centre inside the box: leave by the nearest face
+      const pen=[[p[0]-b[0],[-1,0,0]],[b[1]-p[0],[1,0,0]],[p[1]-b[2],[0,-1,0]],[b[3]-p[1],[0,1,0]],[p[2]-b[4],[0,0,-1]],[b[5]-p[2],[0,0,1]]].sort((x,y)=>x[0]-y[0])[0];
+      n=pen[1];q[0]=n[0]?(n[0]<0?b[0]:b[1]):p[0];q[1]=n[1]?(n[1]<0?b[2]:b[3]):p[1];q[2]=n[2]?(n[2]<0?b[4]:b[5]):p[2];}
+    for(let k=0;k<3;k++)p[k]=q[k]+n[k]*RAD;
+    bounce(n);
+  }
+  // shaft floor, ceiling and the edges of the play space
+  const lim=[[0,-14,14],[1,-7+RAD,7-RAD],[2,-14,14]];
+  for(const [k,lo,hi] of lim){if(p[k]<lo){p[k]=lo;const n=[0,0,0];n[k]=1;bounce(n);}if(p[k]>hi){p[k]=hi;const n=[0,0,0];n[k]=-1;bounce(n);}}
+}
+
+/* ---------- simulation ---------- */
+function step(dt,silent){
+  sim.t+=dt; sim.clock=Math.max(0,sim.clock-dt);
+  // ALPHA flight: arrows yaw and pitch around the ship's own axes, no limits and no auto-levelling; Shift thrusts
+  if(!silent){
+    const yawIn=(keys.has("ArrowRight")?1:0)-(keys.has("ArrowLeft")?1:0), pitIn=(keys.has("ArrowUp")?1:0)-(keys.has("ArrowDown")?1:0);
+    // turn rates ease in and out instead of snapping (a little rotational inertia)
+    const ka=Math.min(1,ANG*dt);ME.wy+=(yawIn*TURN-ME.wy)*ka;ME.wp+=(pitIn*TURN-ME.wp)*ka;
+    if(Math.abs(ME.wy)>1e-4){const a=ME.wy*dt,r=cross(ME.u,ME.f);ME.f=norm(add(scl(ME.f,Math.cos(a)),scl(r,Math.sin(a))));}
+    if(Math.abs(ME.wp)>1e-4){const a=ME.wp*dt,f=ME.f,u=ME.u;ME.f=norm(add(scl(f,Math.cos(a)),scl(u,Math.sin(a))));ME.u=norm(sub(scl(u,Math.cos(a)),scl(f,Math.sin(a))));}
+    ME.u=norm(sub(ME.u,scl(ME.f,dot(ME.u,ME.f)))); // keep the axes square
+    if(keys.has("Shift")){for(let k=0;k<3;k++)ME.v[k]+=ME.f[k]*ACC*dt;}
+    else{const sp=len(ME.v);if(sp>0){const ns=Math.max(0,sp-BRAKE*dt);ME.v=scl(ME.v,ns/sp);}}
+    // grip: velocity swings toward the nose, so turning changes course
+    const sp=len(ME.v);if(sp>1e-6){const g=Math.min(1,GRIP*dt);for(let k=0;k<3;k++)ME.v[k]+=(ME.f[k]*sp-ME.v[k])*g;}
+    const sp2=len(ME.v);if(sp2>VMAX)ME.v=scl(ME.v,VMAX/sp2);
+  }
+  for(let k=0;k<3;k++)ME.p[k]+=ME.v[k]*dt;
+  collide(ME.p,ME.v);
+  ME.s=len(ME.v);
+  const dir=ME.f;
+  // ping cycle
+  if(sim.ping!==null){const prev=sim.ping;sim.ping+=dt;if(prev<CYCLE&&sim.ping>=CYCLE)reveal();}
+  const boosting=sim.ping!==null&&sim.ping<CYCLE;
+  sim.sensorR=boosting?R0+(RB-R0)*Math.min(1,sim.ping/.6):R0;
+  sim.front=boosting?RB*(1-Math.pow(1-sim.ping/CYCLE,2)):-1;
+  if(boosting){const f2=sim.front*sim.front,px=ME.p[0],py=ME.p[1],pz=ME.p[2];
+    for(let i=0;i<NP;i++){if(scanned[i])continue;const o=i*6,mx=(PC[o]+PC[o+3])/2-px,my=(PC[o+1]+PC[o+4])/2-py,mz=(PC[o+2]+PC[o+5])/2-pz;if(mx*mx+my*my+mz*mz<=f2){scanned[i]=1;scanT[i]=sim.t;}}}
+  // sonar "active" = boost + reveal window; outside it the map is limited to what ALPHA can see
+  sim.active=sim.ping!==null&&sim.ping<CYCLE+REVEAL;
+  const tgtR=sim.active?RB:R0; sim.mapR+=(tgtR-sim.mapR)*Math.min(1,dt*3);
+  {const px=ME.p[0],py=ME.p[1],pz=ME.p[2],r2=R0*R0,a=ME.p,b=[0,0,0];
+    for(let i=0;i<NP;i++){vis[i]=0;const o=i*6,mx=(PC[o]+PC[o+3])/2,my=(PC[o+1]+PC[o+4])/2,mz=(PC[o+2]+PC[o+5])/2,dx=mx-px,dy=my-py,dz=mz-pz,d2=dx*dx+dy*dy+dz*dz;
+      if(d2>r2)continue;
+      // stop the sight line 80 m short of the wall piece, so a surface does not hide itself
+      const d=Math.sqrt(d2),k=d>.08?(d-.08)/d:0;b[0]=px+dx*k;b[1]=py+dy*k;b[2]=pz+dz*k;
+      if(los(a,b)){vis[i]=1;if(!scanned[i]){scanned[i]=1;scanT[i]=-9;}}}}
+  // actors
+  SQUAD.forEach(s=>place(s,sim.t)); ENEMY.forEach(e=>place(e,sim.t));
+  ENEMY.forEach(e=>{
+    e.cloaked=!!e.cloakPeriod&&((sim.t%e.cloakPeriod)>=e.cloakFrom);
+    const d=hypot3(e.p,ME.p);
+    const direct=!e.cloaked&&d<=sim.sensorR&&los(ME.p,e.p);
+    const rev=!e.cloaked&&sim.t<e.revUntil;
+    e.hot=direct||rev; e.thru=rev&&!direct;
+    if(e.hot){e.seen=true;e.lsp=e.p.slice();e.lsv=e.v.slice();e.lst=sim.t;}
+    // enemy lock: nearest friendly in range
+    let best=null,bd=LOCK; for(const f of [...SQUAD,ME]){const dd=hypot3(e.p,f.p);if(dd<bd){bd=dd;best=f;}} e.tgt=e.cloaked?null:best;
+  });
+  SQUAD.forEach(s=>{
+    let best=null,bd=LOCK; for(const e of ENEMY){if(e.cloaked)continue;const dd=hypot3(e.p,s.p);if(dd<bd){bd=dd;best=e;}} s.atk=best;
+    s.hit=ENEMY.some(e=>e.tgt===s);
+    const n=ENEMY.filter(e=>e.tgt===s).length;
+    s.hp=n?Math.max(.08,s.hp-.012*n*dt):Math.min(1,s.hp+.008*dt);
+  });
+}
+function reveal(){ENEMY.forEach(e=>{if(!e.cloaked&&hypot3(e.p,ME.p)<=RB)e.revUntil=sim.t+REVEAL;else if(!e.hot)e.seen=false;});}
+const hdgOf=()=>String(Math.round(((Math.atan2(ME.f[0],ME.f[2])*180/Math.PI)%360+360)%360)).padStart(3,"0");
+const heatOf=e=>e.hot?1:(e.seen?Math.max(0,1-(sim.t-e.lst)/COOL):0);
+
+/* ---------- projection ---------- */
+let ca,sa,cb,sb;
+function P(x,y,z,o){x-=cam.tx;y-=cam.ty;z-=cam.tz;const xr=x*ca-z*sa,zr=x*sa+z*ca;const y2=y*cb+zr*sb,z2=-y*sb+zr*cb+cam.D;o[0]=CX+F*xr/z2;o[1]=CY-F*y2/z2;o[2]=z2;return o;}
+const CX=760,CY=470;
+const t0=[0,0,0],t1=[0,0,0];
+
+/* ---------- drawing helpers ---------- */
+function txt(s,x,y,size,weight,color,align,alpha,font){ctx.font=`${weight||400} ${size}px ${font||MONO}`;ctx.textAlign=align||"left";ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=color;ctx.fillText(s,x,y);ctx.globalAlpha=1;}
+function otxt(s,x,y,size,weight,color,align,alpha){ctx.font=`${weight||400} ${size}px ${MONO}`;ctx.textAlign=align||"left";ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeStyle=C.void;ctx.strokeText(s,x,y);ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=color;ctx.fillText(s,x,y);ctx.globalAlpha=1;}
+function line(x1,y1,x2,y2,color,w,alpha,dash){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=w||1;ctx.globalAlpha=alpha==null?1:alpha;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+function label(x,y,lines,color,anchor,stateColor){const end=anchor==="end",dx=end?-14:14;lines.forEach((ln,i)=>{const col=i===0?color:i===1?C.text:(stateColor&&i===lines.length-1?stateColor:C.muted);otxt(ln,x+dx,y-4+i*14,i?11:12.5,i===0?600:i===1?500:400,col,end?"right":"left",i===1?.8:1);});}
+function hull(x,y,hp){ctx.fillStyle=C.panel;ctx.fillRect(x,y,64,4);ctx.fillStyle=hp<.4?C.enemy:hp<.7?C.amber:C.friend;ctx.fillRect(x,y,64*hp,4);}
+function ring3d(fn,color,w,alpha,dash,fill,fillA){ctx.beginPath();for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;const q=fn(a);P(q[0],q[1],q[2],t0);if(i)ctx.lineTo(t0[0],t0[1]);else ctx.moveTo(t0[0],t0[1]);}
+  if(fill){ctx.globalAlpha=fillA;ctx.fillStyle=fill;ctx.fill();}ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+const alt=y=>(y>=0?"▲ ":"▼ ")+Math.abs(y).toFixed(1);
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+/* ---------- render ---------- */
+let scale=1;
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.width*9/16*dpr);scale=cv.width/W;sizeFlight();}
+window.addEventListener("resize",resize);
+
+function render(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.setTransform(scale,0,0,scale,0,0);
+  if(sim.map){
+    ctx.fillStyle=C.void;ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=.05;ctx.fillStyle=C.bp;for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1);ctx.globalAlpha=1;
+    drawMap();
+  } else renderFlight();
+  drawHud();
+  if(document.activeElement!==cv){ctx.fillStyle=C.panel;ctx.globalAlpha=.92;ctx.fillRect(W-330,H-54,300,30);ctx.globalAlpha=1;ctx.strokeStyle=C.amber;ctx.lineWidth=1;ctx.strokeRect(W-330,H-54,300,30);txt("CLICK THE MAP TO TAKE THE KEYS",W-180,H-34,11.5,600,C.amber,"center");}
+}
+
+/* ---------- ship models: rough block versions of the wiki renders (+z is the nose, km) ---------- */
+const O=0xd46c1c,WH=0xe2dfd6,DK=0x2a2d2e,GR=0x7a7e7b,LG=0xc5c7c1,BK=0x1b1d1e,BL=0x3348a0,RD=0x9d2023,OL=0x7c8149,BR=0x3e3427,TL=0x7fbcb0,CG=0xa07d4f,GN=0x86c76f,MT=0x5cc9a2;
+const mirror=(parts)=>parts.flatMap(pt=>pt[0]==="B"&&pt[3][0]!==0?[pt,["B",pt[1],pt[2],[-pt[3][0],pt[3][1],pt[3][2]],pt[4]?-pt[4]:0]]:
+  (pt[0]==="C"||pt[0]==="D")&&pt[4][0]!==0?[pt,[pt[0],pt[1],pt[2],pt[3],[-pt[4][0],pt[4][1],pt[4][2]]]]:pt[0]==="E"&&pt[2][0]!==0?[pt,["E",pt[1],[-pt[2][0],pt[2][1],pt[2][2]]]]:[pt]);
+const SHIPS={
+  SERAPH:mirror([["B",O,[.05,.034,.15],[0,0,0]],["B",O,[.04,.026,.05],[0,-.002,.095]],["B",WH,[.052,.036,.008],[0,0,-.012]],["B",WH,[.052,.036,.008],[0,0,-.03]],
+    ["B",DK,[.074,.042,.04],[0,-.002,-.09]],["C",BK,.007,.02,[.012,-.006,-.115]],["C",BK,.007,.02,[.028,-.006,-.115]],
+    ["D",GR,.02,.008,[.028,.022,.045]],["D",DK,.012,.012,[.028,.027,.045]],["B",DK,[.004,.004,.03],[.028,.03,.065]],
+    ["B",O,[.032,.006,.045],[.05,-.012,-.066]],["E",.005,[.012,-.006,-.127]]]),
+  RUNE:mirror([["B",LG,[.05,.04,.2],[0,0,0]],["B",BK,[.058,.046,.05],[0,0,-.09]],["B",DK,[.03,.01,.16],[0,.024,0]],
+    ["B",BL,[.052,.042,.012],[0,0,.07]],["B",BL,[.052,.042,.012],[0,0,.05]],["B",LG,[.035,.03,.03],[0,-.004,.112]],
+    ["B",GR,[.012,.03,.12],[.03,-.004,.01]],["E",.006,[.012,0,-.118]]]),
+  VEKTR:mirror([["B",WH,[.06,.04,.1],[0,0,-.04]],["B",BK,[.066,.03,.03],[0,.025,-.08]],["B",BL,[.062,.042,.008],[0,0,-.02]],
+    ["C",BK,.008,.14,[.018,-.01,.07]],["C",WH,.011,.02,[.018,-.01,.14]],["B",WH,[.02,.022,.06],[.042,-.008,-.03]],["E",.006,[0,0,-.093]]]),
+  ACOLYTE:mirror([["C",WH,.022,.2,[0,0,0]],["B",TL,[.05,.03,.08],[0,.01,-.02]],["B",CG,[.022,.02,.022],[0,.035,-.03]],["B",CG,[.022,.02,.022],[0,.035,-.005]],
+    ["B",RD,[.022,.02,.022],[0,.035,.02]],["C",GR,.027,.012,[0,0,.1]],["B",GR,[.003,.07,.003],[.02,-.045,.07]],["E",.006,[0,0,-.105]]]),
+  JACKAL:mirror([["B",RD,[.022,.022,.2],[.025,0,0]],["B",DK,[.03,.02,.1],[0,.006,-.04]],["B",RD,[.08,.006,.03],[.06,.004,-.02],.5],
+    ["B",WH,[.024,.024,.03],[.025,0,.06]],["B",RD,[.006,.03,.03],[.025,.02,-.08]],["E",.005,[.025,0,-.104]]]),
+  CONDOR:mirror([["B",OL,[.04,.035,.2],[0,0,0]],["B",DK,[.036,.03,.03],[0,0,.112]],["B",OL,[.22,.01,.05],[0,0,-.01]],["B",OL,[.012,.032,.05],[.11,-.016,-.01]],
+    ["B",WH,[.042,.037,.008],[0,0,.04]],["B",WH,[.042,.037,.008],[0,0,.055]],["B",OL,[.08,.008,.03],[0,.01,-.095]],["E",.006,[0,0,-.104]]]),
+  SKOLL:mirror([["B",BR,[.04,.03,.17],[0,0,0]],["B",OL,[.18,.012,.035],[0,.005,.01]],["B",BR,[.02,.02,.08],[.07,0,-.01]],
+    ["B",WH,[.042,.032,.008],[0,0,.03]],["B",DK,[.03,.02,.03],[0,.005,.09]],["B",OL,[.06,.008,.025],[0,.01,-.08]],["E",.005,[0,0,-.09]]]),
+  ONAGER:mirror([["B",GN,[.04,.04,.26],[0,0,0]],["B",DK,[.03,.03,.02],[0,0,.135]],["B",GN,[.004,.09,.02],[0,.06,-.02]],["B",GN,[.012,.05,.06],[0,-.04,-.04]],
+    ["B",WH,[.042,.042,.006],[0,0,.03]],["B",WH,[.042,.042,.006],[0,0,.045]],["B",GN,[.03,.02,.07],[.03,-.006,-.08]],["E",.006,[0,0,-.134]]]),
+  MORSUS:mirror([["B",MT,[.02,.02,.2],[.022,0,0]],["B",DK,[.028,.022,.11],[0,.006,-.03]],["B",MT,[.09,.006,.03],[.065,.004,-.03],.65],
+    ["B",WH,[.021,.021,.04],[.022,0,.07]],["B",MT,[.04,.005,.02],[.04,.004,.06],-.4],["E",.005,[.022,0,-.104]]])
+};
+
+/* ---------- flight view: the same shaft in 3D (three.js), chase camera behind ALPHA ---------- */
+const glc=document.getElementById("gl");
+let R3=null;
+const T=(x,y,z)=>new THREE.Vector3(x,y,-z); // world z is north; three.js looks down -z
+function initFlight(){
+  if(R3||!window.THREE)return;
+  const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true});
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  const scene=new THREE.Scene(),FOG=0x0b1718;scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,.21);
+  const camera=new THREE.PerspectiveCamera(62,16/9,.01,80);
+  scene.add(new THREE.HemisphereLight(0xa8ddd4,0x0a1414,.8));
+  const sun=new THREE.DirectionalLight(0xdff2ea,.9);sun.position.set(.3,1,.2);scene.add(sun);
+  scene.add(new THREE.AmbientLight(0x30504c,.5));
+  const mat=new THREE.MeshStandardMaterial({color:0x56635f,roughness:.92,metalness:.1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  for(const b of solids){const m=new THREE.Mesh(new THREE.BoxGeometry(b[1]-b[0],b[3]-b[2],b[5]-b[4]),mat);m.position.copy(T((b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2));scene.add(m);}
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x2b3533,roughness:1}));fl.rotation.x=-Math.PI/2;fl.position.y=-7;scene.add(fl);
+  // panel seams: the same lines the blueprint uses
+  const pos=[];for(const [a,b] of raw)pos.push(a[0],a[1],-a[2],b[0],b[1],-b[2]);
+  const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x7fb8b0,transparent:true,opacity:.3})));
+  // light shafts from above, as in The Gallows
+  const sm=new THREE.MeshBasicMaterial({color:0xcfeee6,transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  for(const [x,z,r] of [[.5,-1,.5],[-2,5,.35],[6,1,.4],[-7,-2,.6],[3,-7,.45]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(r*.6,r,14,16,1,true),sm);c.position.copy(T(x,0,z));scene.add(c);}
+  const mats={};const M=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:.15,emissive:c,emissiveIntensity:.12}));
+  const glow=new THREE.MeshBasicMaterial({color:0xffb347});
+  const mk=name=>{const g=new THREE.Group();
+    for(const pt of SHIPS[name]){let m;
+      if(pt[0]==="B"){const [,c,sz,ps,ry]=pt;m=new THREE.Mesh(new THREE.BoxGeometry(...sz),M(c));m.position.set(...ps);if(ry)m.rotation.y=ry;}
+      else if(pt[0]==="C"){const [,c,r,l,ps]=pt;m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,10),M(c));m.rotation.x=Math.PI/2;m.position.set(...ps);}   // along the ship
+      else if(pt[0]==="D"){const [,c,r,h,ps]=pt;m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),M(c));m.position.set(...ps);}                          // upright disc
+      else if(pt[0]==="E"){const [,r,ps]=pt;m=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),glow);m.position.set(...ps);}
+      g.add(m);}
+    g.scale.setScalar(1.3);scene.add(g);return g;};
+  const ships=new Map([["ALPHA",mk("SERAPH")]]);
+  [...SQUAD,...ENEMY].forEach(a=>ships.set(a.id,mk(a.ship)));
+  const pingMesh=new THREE.Mesh(new THREE.SphereGeometry(1,36,18),new THREE.MeshBasicMaterial({color:0xbff7ee,wireframe:true,transparent:true,opacity:.16,depthWrite:false}));scene.add(pingMesh);
+  R3={renderer,scene,camera,ships,pingMesh};sizeFlight();
+}
+function sizeFlight(){if(!R3)return;const r=cv.getBoundingClientRect();R3.renderer.setSize(r.width,r.width*9/16,false);R3.camera.aspect=16/9;R3.camera.updateProjectionMatrix();}
+function diamond(x,y,col,hot,h){const s=hot?9:8;ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s,y);ctx.closePath();
+  if(hot){ctx.fillStyle=col;ctx.fill();}else{ctx.strokeStyle=col;ctx.lineWidth=h>0?1.8:1.2;ctx.setLineDash(h>0?[]:[3,2]);ctx.stroke();ctx.setLineDash([]);}}
+function brackets(x,y,col){const r=16,k=6;ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();
+  for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ctx.moveTo(x+sx*r,y+sy*(r-k));ctx.lineTo(x+sx*r,y+sy*r);ctx.lineTo(x+sx*(r-k),y+sy*r);}ctx.stroke();}
+const v3=window.THREE?new THREE.Vector3():null;
+function renderFlight(){
+  if(!R3)initFlight();
+  if(!R3){ctx.fillStyle=C.void;ctx.fillRect(0,0,W,H);txt("FLIGHT VIEW NEEDS THE THREE.JS LIBRARY, WHICH DID NOT LOAD",W/2,H/2,13,600,C.muted,"center");return;}
+  const dir=ME.f,r=cross(ME.u,ME.f);
+  // orbit point is the ship itself: drag swings the camera around it, in the ship's own frame
+  const fy=add(scl(dir,Math.cos(fly.yaw)),scl(r,Math.sin(fly.yaw)));
+  const back=add(scl(fy,-Math.cos(fly.pitch)),scl(ME.u,Math.sin(fly.pitch)));
+  const c=R3.camera;c.position.copy(T(ME.p[0]+back[0]*fly.dist,ME.p[1]+back[1]*fly.dist,ME.p[2]+back[2]*fly.dist));
+  c.up.copy(T(...ME.u));c.lookAt(T(...ME.p));
+  const put=(id,p,v,show,up)=>{const g=R3.ships.get(id);g.visible=show;if(!show)return;g.position.copy(T(...p));g.up.copy(up?T(...up):new THREE.Vector3(0,1,0));if(Math.hypot(...v)>1e-4)g.lookAt(T(p[0]+v[0],p[1]+v[1],p[2]+v[2]));};
+  put("ALPHA",ME.p,dir,true,ME.u);SQUAD.forEach(s=>put(s.id,s.p,s.v,true));ENEMY.forEach(e=>put(e.id,e.p,e.v,!e.cloaked));
+  R3.pingMesh.visible=sim.front>0;if(sim.front>0){R3.pingMesh.position.copy(T(...ME.p));R3.pingMesh.scale.setScalar(sim.front);}
+  R3.renderer.render(R3.scene,c);
+  const proj=p=>{v3.copy(T(...p)).project(c);return v3.z>-1&&v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1?[(v3.x+1)/2*W,(1-v3.y)/2*H]:null;};
+  SQUAD.forEach(s=>{const q=proj(s.p);if(!q)return;brackets(q[0],q[1],s.hit?C.enemy:C.friend);label(q[0]+6,q[1]-18,[s.id,s.ship,hypot3(s.p,ME.p).toFixed(1)+" KM"],C.friend,"start");});
+  ENEMY.forEach(e=>{if(!e.seen)return;const h=heatOf(e),hot=e.hot,pos=hot?e.p:e.lsp,q=proj(pos);if(!q)return;const col=hot?C.enemy:ghostColor(h);
+    diamond(q[0],q[1],col,hot,h);label(q[0]+6,q[1]-18,[e.id,e.ship,hot?hypot3(e.p,ME.p).toFixed(1)+" KM"+(e.thru?" · THRU WALL":""):"LAST SEEN "+mmss(sim.t-e.lst)],col,"start");});
+  const hdg=hdgOf();
+  if(sim.t-bumpT<.6){ctx.strokeStyle=C.amber;ctx.globalAlpha=1-(sim.t-bumpT)/.6;ctx.lineWidth=6;ctx.strokeRect(3,3,W-6,H-6);ctx.globalAlpha=1;txt("CONTACT",W/2,H-96,12,600,C.amber,"center");}
+  ctx.globalAlpha=.75;ctx.fillStyle=C.void;ctx.fillRect(W/2-150,H-82,300,60);ctx.globalAlpha=1;
+  txt(`${Math.round(ME.s*1000)} M/S`,W/2,H-50,24,700,C.amber,"center",1,DISP);
+  txt(`HDG ${hdg} · ALT ${ME.p[1]>=0?"+":""}${ME.p[1].toFixed(1)} KM`,W/2,H-30,11,500,C.muted,"center");
+}
+
+function drawMap(){
+  ca=Math.cos(cam.yaw);sa=Math.sin(cam.yaw);cb=Math.cos(cam.pitch);sb=Math.sin(cam.pitch);
+  const R=sim.mapR, SR=sim.sensorR, sr=F*R/Math.sqrt(cam.D*cam.D-R*R);
+  // sphere fill
+  let g=ctx.createRadialGradient(CX,CY,0,CX,CY,sr);g.addColorStop(0,"rgba(15,42,42,.55)");g.addColorStop(.92,"rgba(15,42,42,.25)");g.addColorStop(1,"rgba(134,222,211,.10)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,sr,0,Math.PI*2);ctx.fill();
+  // blueprint: scanned pieces only; crisp inside the current radius, grey and blurred outside
+  const crisp=[[],[],[],[]],fog=[[],[],[]],flash=[];
+  const px=ME.p[0],py=ME.p[1],pz=ME.p[2];
+  for(let i=0;i<NP;i++){if(!scanned[i])continue;const o=i*6;
+    const mx=(PC[o]+PC[o+3])/2-px,my=(PC[o+1]+PC[o+4])/2-py,mz=(PC[o+2]+PC[o+5])/2-pz,dm=Math.sqrt(mx*mx+my*my+mz*mz);
+    P(PC[o],PC[o+1],PC[o+2],t0);P(PC[o+3],PC[o+4],PC[o+5],t1);if(t0[2]<.5||t1[2]<.5)continue;
+    const q=[t0[0],t0[1],t1[0],t1[1]];
+    if(sim.t-scanT[i]<.5){flash.push(q);continue;}
+    if(sim.active?dm<=RB:vis[i]){const df=Math.max(.35,Math.min(1,1.25-(t0[2]-cam.D)/14));crisp[Math.min(3,Math.floor(df*4))].push(q);}
+    else{const of=Math.max(.05,.26-(dm-R)*.035);fog[of>.18?2:of>.1?1:0].push(q);}
+  }
+  const stroke=(arr,color,w,a)=>{if(!arr.length)return;ctx.beginPath();for(const q of arr){ctx.moveTo(q[0],q[1]);ctx.lineTo(q[2],q[3]);}ctx.strokeStyle=color;ctx.lineWidth=w;ctx.globalAlpha=a;ctx.stroke();ctx.globalAlpha=1;};
+  if("filter" in ctx)ctx.filter="blur(2.4px)";
+  stroke(fog[0],FOGLINE,1.3,.09);stroke(fog[1],FOGLINE,1.3,.18);stroke(fog[2],FOGLINE,1.4,.32);
+  if("filter" in ctx)ctx.filter="none";
+  crisp.forEach((arr,k)=>stroke(arr,C.bp,1,.62*((k+1)/4)));
+  stroke(flash,"#e8fffb",1.8,.95);
+  // fog veil
+  g=ctx.createRadialGradient(CX,CY,sr,CX,CY,sr+700);g.addColorStop(0,"rgba(7,12,13,0)");g.addColorStop(.26,"rgba(7,12,13,.55)");g.addColorStop(1,"rgba(7,12,13,.9)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // sphere outline, meridians
+  ctx.beginPath();ctx.arc(CX,CY,sr,0,Math.PI*2);ctx.strokeStyle=C.bp;ctx.globalAlpha=.35;ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=1;
+  ring3d(a=>[px,py+R*Math.cos(a),pz+R*Math.sin(a)],C.bp,1,.1,[2,6]);
+  ring3d(a=>[px+R*Math.cos(a),py+R*Math.sin(a),pz],C.bp,1,.1,[2,6]);
+  // own sensor range (direct sight), inner dashed ring
+  if(R>R0+.3){ring3d(a=>[px+R0*Math.cos(a),py,pz+R0*Math.sin(a)],C.bp,1.2,.45,[4,5]);
+  P(px+R0*Math.sin(-.6),py,pz+R0*Math.cos(-.6),t0);txt("SIGHT "+R0.toFixed(2)+" KM",t0[0]+6,t0[1]-6,10.5,500,C.bp,"left",.75);}
+  // ping wave front
+  if(sim.front>0){const fr=sim.front,fs=F*fr/Math.sqrt(cam.D*cam.D-fr*fr);
+    ctx.beginPath();ctx.arc(CX,CY,fs,0,Math.PI*2);ctx.strokeStyle="#e8fffb";ctx.lineWidth=2;ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;
+    ring3d(a=>[px+fr*Math.cos(a),py,pz+fr*Math.sin(a)],"#e8fffb",2,.7);}
+  // reference disc
+  ring3d(a=>[px+R*Math.cos(a),py,pz+R*Math.sin(a)],C.amber,1.6,.75,null,C.amber,.05);
+  for(const rr of [2,4,6]){if(rr>R+.01)continue;ring3d(a=>[px+rr*Math.cos(a),py,pz+rr*Math.sin(a)],C.amber,1,.22);P(px+rr*Math.sin(2.36),py,pz+rr*Math.cos(2.36),t0);txt(rr+" KM",t0[0]+4,t0[1]+12,11,400,C.amber,"left",.55);}
+  for(const [a,b] of [[[0,0,-R],[0,0,R]],[[-R,0,0],[R,0,0]]]){P(px+a[0],py,pz+a[2],t0);P(px+b[0],py,pz+b[2],t1);line(t0[0],t0[1],t1[0],t1[1],C.amber,1,.25);}
+  for(let deg=0;deg<360;deg+=10){const a=deg*Math.PI/180,dx=Math.sin(a),dz=Math.cos(a),big=deg%20===0,e=big?.45:.22;
+    P(px+dx*R,py,pz+dz*R,t0);P(px+dx*(R+e),py,pz+dz*(R+e),t1);line(t0[0],t0[1],t1[0],t1[1],C.amber,big?1.6:1,.7);
+    if(big){P(px+dx*(R+1.35),py,pz+dz*(R+1.35),t0);const fsz=Math.max(11,Math.min(20,470/t0[2]));txt(String(deg).padStart(3,"0"),t0[0],t0[1]+fsz*.35,fsz,700,C.amber,"center",t0[2]<cam.D?.95:.6,DISP);}}
+
+  // targeting lines: squadmate -> enemy marker while hot or cooling
+  SQUAD.forEach(s=>{const e=s.atk;if(!e||!e.seen)return;const h=heatOf(e);if(h<=0)return;const tp=e.hot?e.p:e.lsp;
+    P(...s.p,t0);P(...tp,t1);if(t0[2]<.5||t1[2]<.5)return;line(t0[0],t0[1],t1[0],t1[1],C.amber,1.2,e.hot?.9:.45,[6,4]);});
+
+  const stalk=(p,color,a)=>{P(...p,t0);const top=[t0[0],t0[1],t0[2]];P(p[0],py,p[2],t1);line(top[0],top[1],t1[0],t1[1],color,1.2,a);ctx.beginPath();ctx.ellipse(t1[0],t1[1],7,3,0,0,Math.PI*2);ctx.strokeStyle=color;ctx.globalAlpha=a;ctx.stroke();ctx.globalAlpha=1;return top;};
+  const vec=(p,v,color,a,dash)=>{P(...p,t0);P(p[0]+v[0]*6,p[1]+v[1]*6,p[2]+v[2]*6,t1);line(t0[0],t0[1],t1[0],t1[1],color,1.6,a,dash);ctx.fillStyle=color;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(t1[0],t1[1],2,0,7);ctx.fill();ctx.globalAlpha=1;};
+
+  // enemies
+  ENEMY.forEach(e=>{
+    if(!e.seen)return; const h=heatOf(e), hot=e.hot, pos=hot?e.p:e.lsp;
+    P(...pos,t0);if(t0[2]<.5)return;
+    const col=hot?C.enemy:ghostColor(h), op=hot?1:.45+.55*h;
+    const [x,y]=stalk(pos,col,hot?.7:.45*op);
+    if(hot)vec(pos,e.v,col,.9); else if(Math.hypot(...e.lsv)>.02)vec(pos,e.lsv,col,.6*op,[3,4]);
+    const s=hot?9:8; ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s,y);ctx.closePath();
+    if(hot){ctx.shadowColor=C.enemy;ctx.shadowBlur=10;ctx.fillStyle=col;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=C.void;ctx.lineWidth=1.5;ctx.stroke();}
+    else{ctx.fillStyle=C.void;ctx.globalAlpha=.6;ctx.fill();ctx.globalAlpha=op;ctx.strokeStyle=col;ctx.lineWidth=h>0?1.8:1.2;ctx.setLineDash(h>0?[]:[3,2]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill();}
+    const l3=hot?`${hypot3(e.p,ME.p).toFixed(1)} KM · ${Math.round(Math.hypot(...e.v)*1000)} M/S · ${alt(e.p[1]-py)}${e.thru?" · THRU WALL":""}`:`LAST SEEN ${mmss(sim.t-e.lst)} · ${alt(e.lsp[1]-py)}`;
+    label(x,y,[e.id,e.ship,l3],col,x>CX?"start":"end");
+  });
+
+  // squad
+  SQUAD.forEach(s=>{
+    const d3=hypot3(s.p,ME.p);P(...s.p,t0);
+    const off=t0[2]<.5||t0[0]<150||t0[0]>W-330||t0[1]<80||t0[1]>H-40;
+    const state=s.atk&&s.hit?"ENGAGING · TARGETED":s.atk?"ENGAGING":s.hit?"TARGETED":"CALM";
+    const sc=s.hit?C.enemy:s.atk?C.amber:C.friend;
+    if(off){let dx=t0[0]-CX,dy=t0[1]-CY;if(t0[2]<.5){dx=-dx;dy=-dy;}
+      const k=Math.min((W-340-CX)/Math.abs(dx||1),(H-60-CY)/Math.abs(dy||1),(CX-160)/Math.abs(dx||1),(CY-90)/Math.abs(dy||1));
+      const x=CX+dx*k,y=CY+dy*k,ang=Math.atan2(dy,dx);
+      ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-9);ctx.lineTo(-2,0);ctx.lineTo(-6,9);ctx.closePath();ctx.fillStyle=C.friend;ctx.fill();ctx.restore();
+      const anc=x>CX?"end":"start";label(x,y-8,[s.id,s.ship,`${d3.toFixed(1)} KM · ${Math.round(Math.hypot(...s.v)*1000)} M/S`,state],C.friend,anc,sc);hull(anc==="start"?x+14:x-14-64,y+44,s.hp);return;}
+    const [x,y]=stalk(s.p,C.friend,.6);vec(s.p,s.v,C.friend,.8);
+    ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x+9,y+7);ctx.lineTo(x-9,y+7);ctx.closePath();ctx.fillStyle=C.friend;ctx.fill();ctx.strokeStyle=C.void;ctx.lineWidth=1.5;ctx.stroke();
+    if(s.hit){ctx.beginPath();ctx.arc(x,y+1,15,0,7);ctx.strokeStyle=C.enemy;ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(x,y+1,20,0,7);ctx.globalAlpha=.5;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;}
+    if(s.atk){ctx.beginPath();ctx.moveTo(x-14,y-6);ctx.lineTo(x-14,y-12);ctx.lineTo(x-8,y-12);ctx.moveTo(x+8,y-12);ctx.lineTo(x+14,y-12);ctx.lineTo(x+14,y-6);ctx.strokeStyle=C.amber;ctx.lineWidth=1.5;ctx.stroke();}
+    const anc=x>CX?"start":"end";label(x,y,[s.id,s.ship,`${d3.toFixed(1)} KM · ${Math.round(Math.hypot(...s.v)*1000)} M/S · ${alt(s.p[1]-py)}`,state],C.friend,anc,sc);
+    hull(anc==="start"?x+14:x-14-64,y+52,s.hp);
+  });
+
+  // player
+  {const dir=ME.f;P(...ME.p,t0);const x=t0[0],y=t0[1];
+    vec(ME.p,dir.map(v=>v*Math.max(.05,ME.s)),C.amber,.9);
+    // nose direction on screen for the arrow
+    P(ME.p[0]+dir[0],ME.p[1]+dir[1],ME.p[2]+dir[2],t1);const ang=Math.atan2(t1[1]-y,t1[0]-x)+Math.PI/2;
+    ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.strokeStyle=C.amber;ctx.globalAlpha=.6;ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=1;
+    ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(7,6);ctx.lineTo(0,2);ctx.lineTo(-7,6);ctx.closePath();ctx.fillStyle=C.amber;ctx.fill();ctx.restore();
+    const hdg=hdgOf();
+    label(x,y+22,["ALPHA (YOU)","SERAPH",`${Math.round(ME.s*1000)} M/S · HDG ${hdg}`],C.amber,"start");}
+}
+
+function drawHud(){
+  ctx.globalAlpha=.85;ctx.fillStyle=C.void;ctx.fillRect(0,0,W,56);ctx.globalAlpha=1;line(0,56,W,56,C.line,1);
+  txt(sim.map?"SONAR MAP":"FLIGHT VIEW",28,35,14,600,C.text);
+  txt(sim.map?"F PING · M FLIGHT VIEW":"F PING · M SONAR MAP",sim.map?150:170,35,12,400,C.muted);
+  if(sim.paused)txt("PAUSED",300,35,12,600,C.amber);
+  txt("THE GALLOWS",W/2,25,13,600,C.text,"center");
+  ctx.fillStyle=C.enemy;for(const s of [-1,1])for(let i=0;i<3;i++){const x0=W/2+s*(92+i*9);ctx.beginPath();ctx.moveTo(x0,26);ctx.lineTo(x0-s*5,17);ctx.lineTo(x0-s*2,17);ctx.lineTo(x0+s*3,26);ctx.closePath();ctx.fill();}
+  txt(mmss(sim.clock),W/2,45,15,600,C.amber,"center");
+  // ping bar
+  const bx=1080,bw=480,by=22,X=s=>bx+bw*s/READY;
+  txt("SONAR PING",bx,by-6,10.5,400,C.muted);
+  ctx.fillStyle=C.panel;ctx.fillRect(bx,by,bw,8);ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.strokeRect(bx,by,bw,8);
+  ctx.globalAlpha=.55;ctx.fillStyle=C.bp;ctx.fillRect(X(0),by,X(6)-X(0),8);ctx.globalAlpha=.7;ctx.fillStyle=C.enemy;ctx.fillRect(X(6),by,X(12)-X(6),8);ctx.globalAlpha=1;ctx.fillStyle=C.cold;ctx.fillRect(X(12),by+3,X(26)-X(12),2);
+  const pt=sim.ping;
+  if(pt!==null&&pt<READY)line(X(pt),by-4,X(pt),by+14,C.amber,2);
+  const stat=pt===null||pt>=READY?"READY · PRESS F":pt<CYCLE?`BOOST ${(CYCLE-pt).toFixed(1)} S`:pt<CYCLE+REVEAL?`REVEAL ${(CYCLE+REVEAL-pt).toFixed(1)} S`:`COOLDOWN ${(READY-pt).toFixed(1)} S`;
+  const rdy=pt===null||pt>=READY,pulse=.5+.5*Math.sin(performance.now()/260);
+  if(rdy){ctx.strokeStyle=C.amber;ctx.globalAlpha=.25+.6*pulse;ctx.lineWidth=2;ctx.strokeRect(bx-4,by-4,bw+8,16);ctx.globalAlpha=1;}
+  txt(stat,bx+bw,by-6,10.5,600,rdy?C.amber:C.amber,"right",rdy?.45+.55*pulse:1);
+  for(const [v,a] of [[0,"left"],[6,"center"],[12,"center"],[26,"right"]])txt(v===26?"26 S":String(v),X(v),by+24,9.5,400,C.bpd,a);
+  if(!sim.map)return;
+  // roster
+  const rx=1290,ry=90,rw=290;
+  ctx.globalAlpha=.9;ctx.fillStyle=C.panel;ctx.fillRect(rx,ry,rw,38+SQUAD.length*46);ctx.globalAlpha=1;ctx.strokeStyle=C.line;ctx.strokeRect(rx,ry,rw,38+SQUAD.length*46);
+  txt("SQUAD · "+SQUAD.length,rx+14,ry+24,11,400,C.muted);
+  SQUAD.forEach((s,i)=>{const y=ry+46+i*46;line(rx+10,y-12,rx+rw-10,y-12,C.line,1);
+    txt(s.id,rx+14,y+5,12.5,600,C.friend);txt(s.ship,rx+160,y+5,11,400,C.muted);
+    txt(hypot3(s.p,ME.p).toFixed(1)+" KM",rx+rw-14,y+5,11.5,400,C.text,"right");
+    txt(`${Math.round(Math.hypot(...s.v)*1000)} M/S  ${alt(s.p[1]-ME.p[1])}`,rx+14,y+22,10.5,400,C.muted);
+    ctx.fillStyle=C.line;ctx.fillRect(rx+92,y-8,60,3);ctx.fillStyle=s.hp<.4?C.enemy:s.hp<.7?C.amber:C.friend;ctx.fillRect(rx+92,y-8,60*s.hp,3);
+    const chips=[];if(s.atk)chips.push(["ENGAGING",C.amber]);if(s.hit)chips.push(["TARGETED",C.enemy]);if(!chips.length)chips.push(["CALM",C.friend]);
+    let cx=rx+rw-14;chips.reverse().forEach(([t,c])=>{const w=t.length*6.6+12;ctx.strokeStyle=c;ctx.strokeRect(cx-w,y+11,w,15);txt(t,cx-w/2,y+22,9.5,600,c,"center");cx-=w+5;});});
+  // contacts
+  const cy0=ry+38+SQUAD.length*46+14, hotN=ENEMY.filter(e=>e.hot).length, ghN=ENEMY.filter(e=>e.seen&&!e.hot).length;
+  ctx.globalAlpha=.9;ctx.fillStyle=C.panel;ctx.fillRect(rx,cy0,rw,64);ctx.globalAlpha=1;ctx.strokeRect(rx,cy0,rw,64);
+  txt("CONTACTS",rx+14,cy0+22,11,400,C.muted);
+  txt(String(hotN),rx+14,cy0+48,20,600,C.enemy);txt("HOT",rx+38,cy0+47,11,400,C.text);
+  txt(String(ghN),rx+110,cy0+48,20,600,C.cold);txt("GHOSTS",rx+134,cy0+47,11,400,C.text);
+  // altitude ladder (absolute)
+  const lx=70,ly0=150,ly1=800,ay=v=>ly0+(7-v)/14*(ly1-ly0);
+  line(lx,ly0,lx,ly1,C.bpd,1);
+  ctx.globalAlpha=.12;ctx.fillStyle=C.bp;ctx.fillRect(lx-3,ay(Math.min(7,ME.p[1]+sim.mapR)),6,ay(Math.max(-7,ME.p[1]-sim.mapR))-ay(Math.min(7,ME.p[1]+sim.mapR)));ctx.globalAlpha=1;
+  for(let v=-7;v<=7;v++){line(lx-(v%2?4:8),ay(v),lx,ay(v),C.bpd,1);if(v%2===0)txt((v>0?"+":"")+v,lx-12,ay(v)+4,10,400,C.muted,"right");}
+  txt("ALT KM",lx-30,ly0-18,10.5,400,C.muted);
+  const tick=(v,c,a)=>{ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fillRect(lx+4,ay(v)-1.5,14,3);ctx.globalAlpha=1;};
+  SQUAD.forEach(s=>tick(s.p[1],C.friend,1));
+  ENEMY.forEach(e=>{if(!e.seen)return;tick(e.hot?e.p[1]:e.lsp[1],e.hot?C.enemy:ghostColor(heatOf(e)),e.hot?1:.7);});
+  const yy=ay(ME.p[1]);ctx.fillStyle=C.amber;ctx.beginPath();ctx.moveTo(lx+4,yy);ctx.lineTo(lx+18,yy-7);ctx.lineTo(lx+18,yy+7);ctx.closePath();ctx.fill();txt("YOU",lx+24,yy+4,10,400,C.amber);
+  txt(`${sim.active?"SONAR ACTIVE · 6.70 KM THROUGH WALLS":"SONAR IDLE · LINE OF SIGHT 4.01 KM"} · BLUEPRINT ${Math.round(100*scanned.reduce((a,b)=>a+b,0)/NP)}% OF SHAFT`,110,H-22,10.5,400,C.bpd);
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.5,(now-last)/1000);last=now; // sub-stepped below, so low frame rates keep real time
+  if(!sim.paused){let left=dt*sim.speed;while(left>1e-6){const d=Math.min(.05,left);step(d);left-=d;}}
+  cam.tx=ME.p[0];cam.ty=ME.p[1];cam.tz=ME.p[2]; // camera orbits the player, so the sonar sphere stays centred
+  const ready=sim.ping===null||sim.ping>=READY;
+  if(ready!==pingBtn.classList.contains("ready"))pingBtn.classList.toggle("ready",ready);
+  render();requestAnimationFrame(frame);
+}
+const pingBtn=document.getElementById("b-ping");
+reset();syncView();cam.tx=ME.p[0];cam.ty=ME.p[1];cam.tz=ME.p[2];
+resize();requestAnimationFrame(frame);
+})();
+</script>

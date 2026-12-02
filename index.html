@@ -1,0 +1,584 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sonar Tactical Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jura:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one wide "screen" mockup up top, then narrow reading column of spec sections; single dark HUD look on purpose (it mocks an in-game screen). */
+:root{
+  color-scheme: dark;
+  --void:#070c0d;        /* page / map ground: teal-black of The Gallows */
+  --panel:#0e1719;       /* raised surfaces */
+  --line:#1f2f31;        /* hairlines */
+  --bp:#86ded3;          /* blueprint wireframe */
+  --bp-dim:#3b6862;
+  --amber:#f29a2e;       /* Citadel HUD orange: player, accents */
+  --friend:#62e08e;      /* squad */
+  --enemy:#ff4d3f;       /* revealed enemy (hot) */
+  --warm:#ffa23a;        /* cooling ghost */
+  --cold:#8197ab;        /* cold ghost */
+  --text:#dbe6e4;
+  --muted:#8ea4a1;
+  --f-display:"Jura","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--void);color:var(--text);font:15px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1240px;margin:0 auto}
+.col{max-width:760px}
+header{padding-block:40px 24px;display:grid;gap:14px}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow i{display:inline-block;width:18px;height:2px;background:var(--enemy);transform:skewX(-30deg)}
+h1{font:700 clamp(34px,6vw,58px)/1.02 var(--f-display);margin:0;letter-spacing:.01em;text-wrap:balance}
+h2{font:700 26px/1.15 var(--f-display);margin:0 0 6px;text-wrap:balance}
+h3{font:600 13px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+p{margin:0}
+.lead{font-size:17px;color:var(--text);max-width:68ch}
+.lead b{color:var(--amber);font-weight:600}
+section{padding-block:44px 0;display:grid;gap:18px}
+section > .col{display:grid;gap:12px}
+.muted{color:var(--muted)}
+code,.k{font-family:var(--f-mono);font-size:.92em}
+.k{border:1px solid var(--bp-dim);border-bottom-width:2px;border-radius:3px;padding:0 6px;color:var(--bp)}
+
+/* frame switcher */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+  border:1px solid var(--line);padding:10px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tabs button .t{color:var(--bp-dim);font-variant-numeric:tabular-nums}
+.tabs button[aria-selected="true"]{color:var(--text);border-color:var(--amber);background:var(--panel)}
+.tabs button[aria-selected="true"] .t{color:var(--amber)}
+.tabs button:focus-visible{outline:2px solid var(--bp);outline-offset:2px}
+.screen{overflow-x:auto;border:1px solid var(--line);background:var(--void)}
+.screen svg{display:block;width:100%;min-width:880px;height:auto}
+.cap{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;padding-top:10px;max-width:900px}
+.cap .when{font:600 12px var(--f-mono);color:var(--amber);letter-spacing:.06em;white-space:nowrap}
+@media (max-width:560px){.cap{grid-template-columns:1fr}}
+
+/* svg text */
+.m{font-family:var(--f-mono)}
+.d{font-family:var(--f-display)}
+
+/* tables */
+.tbl{overflow-x:auto;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+td:first-child{color:var(--text);font-weight:500;white-space:nowrap}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* legend grid */
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.lg{background:var(--void);padding:16px;display:grid;grid-template-rows:72px auto auto;gap:8px;min-width:0}
+.lg svg{width:100%;height:72px}
+.lg b{font:600 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.lg p{font-size:13.5px;color:var(--muted)}
+
+/* timeline */
+.timeline svg{width:100%;min-width:640px;height:auto;display:block}
+
+/* refs */
+.refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+figure{margin:0;display:grid;gap:8px;min-width:0}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);display:block}
+figcaption{font-size:13px;color:var(--muted)}
+figcaption b{color:var(--text);font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;display:block}
+
+.qs{display:grid;gap:0;counter-reset:q;border-top:1px solid var(--line)}
+.qs li{list-style:none;display:grid;grid-template-columns:2.2em 1fr;padding:12px 0;border-bottom:1px solid var(--line)}
+.qs li::before{counter-increment:q;content:"Q" counter(q);font:600 12px/1.9 var(--f-mono);color:var(--amber)}
+.qs{padding:0;margin:0}
+.chip{font:600 11px var(--f-mono);letter-spacing:.08em;padding:2px 7px;border:1px solid currentColor;white-space:nowrap}
+.c-calm{color:var(--friend)}.c-atk{color:var(--amber)}.c-hit{color:var(--enemy)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow"><i></i>The Citadel · Feature proposal for the Sonar Ping module<i></i> <a href="live/" style="color:var(--bp)">Live prototype</a></div>
+  <h1>Sonar Map</h1>
+  <p class="lead">A pilot with <b>Sonar Ping</b> fitted opens the map with its own key (the ping keeps a separate one) and gets a 3D blueprint of the part of the location the ping has heard. Past the ping radius everything fades into fog. Squadmates show anywhere on the map, with distance, speed and combat state. Enemies caught by the ping stay on the map as frozen markers after the reveal ends, and cool down until the next ping.</p>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Concept frame">
+  <button role="tab" id="tab-hot" aria-selected="true" data-f="hot">Ping <span class="t">T+8 s</span></button>
+  <button role="tab" id="tab-warm" aria-selected="false" data-f="warm">Cooling <span class="t">T+18 s</span></button>
+  <button role="tab" id="tab-cold" aria-selected="false" data-f="cold">Cold <span class="t">T+40 s</span></button>
+</div>
+<div class="screen" id="screen" role="img" aria-label="Sonar map mockup in The Gallows"></div>
+<div class="cap" id="cap"></div>
+
+<section>
+  <div class="col">
+    <h2>How it fits the module</h2>
+    <p>Timings come from the <a href="https://wiki.thecitadel.com/wiki/Sonar_Ping" style="color:var(--bp)">Sonar Ping</a> wiki page (as of 20 Nov 2026). The map does not change the module's balance. It only shows what the ping already knows.</p>
+  </div>
+  <div class="timeline" style="overflow-x:auto"><svg id="tl" viewBox="0 0 1000 190" aria-label="Ping timeline"></svg></div>
+  <div class="tbl col" style="max-width:900px"><table>
+    <thead><tr><th>What</th><th>In the game today</th><th>What the map adds</th></tr></thead>
+    <tbody>
+      <tr><td>Sensor boost</td><td class="num">6 s · +67% (Seraph 4.01 → 6.7 km)</td><td>The wave front expands across the blueprint. Everything it reaches gets drawn in lines.</td></tr>
+      <tr><td>Reveal</td><td class="num">6 s after the cycle ends</td><td>Enemies glow red, visible through walls, with a velocity vector.</td></tr>
+      <tr><td>Cooldown</td><td class="num">20 s from deactivation</td><td>Markers cool down over exactly those 20 s. A fully cold marker means you can ping again.</td></tr>
+      <tr><td>Heat</td><td class="num">20 GJ once + 4 GJ/s</td><td>No change. Opening the map is free; only the ping itself makes heat.</td></tr>
+      <tr><td>Lost contact</td><td class="num">Enemy drops out of sight</td><td>Same cooling marker as after a ping. Any enemy that was visible and vanished (smoke, mist, cloak) leaves a ghost where it was last seen.</td></tr>
+      <tr><td>Cloaked ships</td><td class="num">CLOAKED is not revealed</td><td>Not on the map either. The map never knows more than the module.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>Markers</h2>
+    <p>Shape tells you who it is; color tells you how fresh the data is. Every marker has a stalk down to the plane and an altitude number, as in Homeworld 2. Without them you can't tell who is above and who is below in a shaft.</p>
+  </div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>Squad on the map</h2>
+    <p>Squadmates are visible across the whole location, even through fog. A squadmate off screen pins to the screen edge as an arrow with distance. Each one gets a row in the squad list and a label by the marker. Enemy markers from your ping are shared with your squad only, not with the whole faction.</p>
+  </div>
+  <div class="tbl col" style="max-width:900px"><table>
+    <thead><tr><th>Field</th><th>Example</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Callsign and ship</td><td class="num">BRAVO<br>RUNE</td><td>Two lines, as above ships in the game: callsign on top in the team color, ship name under it</td></tr>
+      <tr><td>Distance</td><td class="num">3.6 KM</td><td>Straight-line 3D distance from the player</td></tr>
+      <tr><td>Altitude</td><td class="num">▲ 1.1 KM</td><td>Relative to the player's plane</td></tr>
+      <tr><td>Speed</td><td class="num">288 M/S</td><td>Current speed, with a short heading vector</td></tr>
+      <tr><td>Hull</td><td class="num">▬▬▬▭ 34%</td><td>A strip under the label, like the HW2 tactical overlays (ATI). Shows at a glance who needs cover</td></tr>
+      <tr><td>State</td><td><span class="chip c-calm">CALM</span> <span class="chip c-atk">ENGAGING</span> <span class="chip c-hit">TARGETED</span></td><td>CALM: they hold no lock and nobody holds one on them. ENGAGING: they have locked an enemy. TARGETED: an enemy has locked them. Both combat flags can be on at once.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>What we took from Homeworld 2, and what changed</h2>
+    <p>Homeworld fights in open space, where one horizontal plane with stalks is enough. Citadel locations are different: vertical shafts, kilometre-tall pillars, trusses, cables and thick fog. So the plane stays as the reference, walls are drawn as wireframe, and an altitude scale is added.</p>
+  </div>
+  <div class="tbl col" style="max-width:900px"><table>
+    <thead><tr><th>Element</th><th>Homeworld 2</th><th>Citadel sonar map</th></tr></thead>
+    <tbody>
+      <tr><td>Reference plane</td><td>Disc at fleet height, grid</td><td>Disc at the player's height, rings at 2 / 4 / 6 km</td></tr>
+      <tr><td>Bearing</td><td>000–340 scale along the horizon</td><td>Same scale around the edge of the ping radius</td></tr>
+      <tr><td>Altitude</td><td>Stalk from ship to plane</td><td>Stalk plus a ▲/▼ number and a side altitude scale over ±7 km, because the shafts are deep</td></tr>
+      <tr><td>Sensors</td><td>Translucent sphere</td><td>Sphere of ping radius. Sharp blueprint inside, blurred fog outside</td></tr>
+      <tr><td>Terrain</td><td>Almost none, just nebulae</td><td>Wireframe of walls, pillars, trusses and cables as the ping heard them</td></tr>
+      <tr><td>Ping</td><td>Sensors Ping: lifts fog of war, enemy visible for a limited time</td><td>Sonar Ping: same, plus a trail of cooling markers</td></tr>
+      <tr><td>Colors</td><td>Own ships green, allies yellow, enemy red, sensors blue</td><td>Squad green, player orange (Citadel HUD color), enemy red → orange → grey</td></tr>
+      <tr><td>Mode</td><td>No pause, every command works from the map</td><td>Same: an overlay over flight, weapons and modules still work</td></tr>
+      <tr><td>Camera on open</td><td>Pulls back to show the whole mission map</td><td>Frames the ping sphere and the whole squad, far ones included</td></tr>
+    </tbody>
+  </table></div>
+  <div class="refs">
+    <figure><img src="ref/hw2-sensors.jpg" alt="Homeworld 2 sensors view: disc, bearing scale, sphere"><figcaption><b>Homeworld 2 · Sensors</b>Disc, bearing scale and sphere: the base of the layout.</figcaption></figure>
+    <figure><img src="ref/gallows.jpg" alt="The Gallows: vertical gap between huge walls"><figcaption><b>The Gallows</b>A vertical gap between walls. This is why there is a side altitude scale.</figcaption></figure>
+    <figure><img src="ref/foundry.jpg" alt="Foundry Descent: a fight in a dark hall"><figcaption><b>Foundry Descent</b>Dark and cramped, enemy behind a bulkhead. This is where seeing through walls matters.</figcaption></figure>
+    <figure><img src="ref/red-shaft.jpg" alt="Red shaft with a pillar and trusses"><figcaption><b>Pillar and trusses</b>Typical geometry: a core, cross trusses, cables.</figcaption></figure>
+    <figure><img src="ref/hall.jpg" alt="Slanted hall with debris"><figcaption><b>Slanted hall</b>Wall ribs and debris. The blueprint keeps only the large forms.</figcaption></figure>
+    <figure><img src="ref/ganden.jpg" alt="Ganden hub: city blocks"><figcaption><b>Ganden</b>A hub of blocks. Hubs allow only duels, so the map can stay off there.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>What the Homeworld 2 manual adds</h2>
+    <p>Five places in the manual that back the concept directly or give ideas for the dynamic stage.</p>
+  </div>
+  <div class="tbl col" style="max-width:900px"><table>
+    <thead><tr><th>In the manual</th><th>What it says</th><th>What we take</th></tr></thead>
+    <tbody>
+      <tr><td>Sensors Ping</td><td>A command for sensor-equipped ships: reveals all fog of war and shows the enemy for a limited time. Best used in the Sensors Manager</td><td>A direct precedent for pairing a ping with a map. A good argument for the developers</td></tr>
+      <tr><td>Sensors Manager, p. 38</td><td>Sensor spheres show only in this mode. You can do everything without leaving it. On entry the camera shows the whole map, with a compass around the edge</td><td>Ping sphere, bearing scale, no pause, auto-framing on the squad</td></tr>
+      <tr><td>Movement disk</td><td>Pick a point on the plane, hold the button and drag up or down to get a 3D coordinate</td><td>Not taken. The map shows information only; it gives no orders</td></tr>
+      <tr><td>ATI, p. 40</td><td>Every ship has an overlay: command status, tactical status, health</td><td>Hull strip and state chip on every squadmate</td></tr>
+      <tr><td>Probes, p. 54</td><td>Proximity Sensor detects cloaked ships. Sensors Distortion Probe scrambles enemy sensors</td><td>Not taken. Smoke and mist keep working as they do now; an enemy who vanishes into a cloud leaves a cooling marker</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>Decisions</h2>
+    <p>Agreed after the first review. All points are settled.</p>
+  </div>
+  <div class="tbl col" style="max-width:900px"><table>
+    <thead><tr><th>Question</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>Map key and ping</td><td>Two separate keys. The ping fires from its module key; the map key only opens the map.</td></tr>
+      <tr><td>Wall blueprint</td><td>Builds up over the match. Outside the current ping radius, known walls stay blurred and slightly grey.</td></tr>
+      <tr><td>Map while the sonar is idle</td><td>Drawn only within line of sight: up to the normal sensor range (4.01 km on a Seraph), nothing behind pillars or around corners. Through-wall drawing to 6.7 km happens only while the ping is active (boost and reveal).</td></tr>
+      <tr><td>Who sees your ping markers</td><td>Your squad only, not every ally in the faction.</td></tr>
+      <tr><td>Orbiting the map</td><td>The mouse. The ship flies on Shift (thrust) and the arrow keys (turns), so the mouse is free.</td></tr>
+      <tr><td>Smoke, mist, cloak</td><td>No new jamming. Any enemy that was visible and then vanished gets a cooling marker, the same as after a ping.</td></tr>
+      <tr><td>Targeting lines</td><td>Shown while the target's marker is hot or cooling. Gone once it is cold.</td></tr>
+      <tr><td>"Go here" marker</td><td>Not needed. No shared 3D waypoints on the map.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+const W=1600,H=900,CX=760,CY=470,F=1150,D=23;
+const R=6.7; // sonar radius, km (Seraph 4.01 km × 1.67)
+const YAW=-28*Math.PI/180, PITCH=27*Math.PI/180;
+const C={void:"#070c0d",panel:"#0e1719",line:"#1f2f31",bp:"#86ded3",bpd:"#3b6862",amber:"#f29a2e",friend:"#62e08e",enemy:"#ff4d3f",warm:"#ffa23a",cold:"#8197ab",text:"#dbe6e4",muted:"#8ea4a1"};
+
+function P(x,y,z){ // world km -> screen
+  const ca=Math.cos(YAW),sa=Math.sin(YAW);
+  const xr=x*ca-z*sa, zr=x*sa+z*ca;
+  const cb=Math.cos(PITCH),sb=Math.sin(PITCH);
+  const y2=y*cb+zr*sb, z2=-y*sb+zr*cb+D;
+  return [CX+F*xr/z2, CY-F*y2/z2, z2];
+}
+const f1=n=>n.toFixed(1);
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+
+/* ---------- location geometry: a Gallows-like shaft ---------- */
+const segs=[];
+function L(a,b){segs.push([a,b]);}
+function box(x0,x1,y0,y1,z0,z1,ringStep){
+  const xs=[x0,x1],zs=[z0,z1];
+  for(const x of xs)for(const z of zs)L([x,y0,z],[x,y1,z]);
+  const levels=[y0,y1];
+  if(ringStep){for(let y=Math.ceil(y0/ringStep)*ringStep;y<y1;y+=ringStep)levels.push(y);}
+  for(const y of levels){L([x0,y,z0],[x1,y,z0]);L([x1,y,z0],[x1,y,z1]);L([x1,y,z1],[x0,y,z1]);L([x0,y,z1],[x0,y,z0]);}
+}
+function pillar(x,z,w,ring){box(x-w,x+w,-7,7,z-w,z+w,ring||1.5);}
+// pillars
+pillar(-3.4,2.6,.8); pillar(2.9,4.3,1.1); pillar(4.6,-2.2,.65); pillar(-1.4,-4.1,.95);
+pillar(-8.6,6.5,1.4,2); pillar(9.6,5.2,1.2,2); pillar(7.6,-8.4,1.5,2); pillar(-9.5,-5.5,1.1,2); pillar(1.5,11,1.6,2);
+// cross beams (trusses)
+box(-2.6,1.8,1.05,1.45,3.0,3.4,0);
+box(3.3,4.2,-.6,-.2,-1.5,3.3,0);
+box(-1.0,4.0,-2.9,-2.5,-3.9,-2.6,0);
+box(-2.8,-1.7,3.1,3.5,-3.4,1.9,0);
+box(-8.0,-4.0,-1.2,-.8,5.9,3.0,0);
+box(3.9,8.8,2.6,3.0,4.6,5.0,0);
+// west wall: big slab with panel grid
+const WX=-5.8;
+for(let z=-11;z<=11;z+=2)L([WX,-7,z],[WX,7,z]);
+for(let y=-7;y<=7;y+=1.75)L([WX,y,-11],[WX,y,11]);
+// shaft floor grid far below
+for(let x=-6;x<=6;x+=1.5)L([x,-7,-6],[x,-7,6]);
+for(let z=-6;z<=6;z+=1.5)L([-6,-7,z],[6,-7,z]);
+// cables
+L([-5.8,4.2,-6],[9.6,1.0,5.2]); L([-5.8,2.6,-8],[9.6,-.4,5.2]); L([-5.8,-1.5,7],[7.6,-3.0,-8.4]);
+
+/* ---------- contacts ---------- */
+const SQUAD=[
+  {id:"BRAVO",ship:"RUNE",p:[1.8,1.1,2.9],v:[.25,.05,.27],spd:288,atk:"FOXTROT",hit:false,hp:.82,anchor:"end"},
+  {id:"CHARLIE",ship:"VEKTR",p:[-2.3,-1.6,-1.1],v:[0,0,.15],spd:96,atk:null,hit:false,hp:1},
+  {id:"DELTA",ship:"SERAPH",p:[-7.2,3.4,9.6],v:[.2,0,-.2],spd:241,atk:null,hit:true,hp:.34},
+  {id:"ECHO",ship:"ACOLYTE",p:[17,-2.2,-14],v:[-.2,0,.1],spd:173,atk:null,hit:false,hp:.67}
+];
+const ENEMY=[
+  {id:"FOXTROT",ship:"JACKAL",p:[3.3,2.0,4.9],v:[-.3,0,-.15],spd:304},
+  {id:"GOLF",ship:"CONDOR",p:[5.0,-2.4,.7],v:[-.1,.05,.2],spd:188,anchor:"end"},
+  {id:"HOTEL",ship:"SKOLL",p:[-.9,3.9,-4.5],v:[.25,0,.1],spd:356},
+  {id:"INDIA",ship:"ONAGER",p:[-3.6,-3.4,3.0],v:[0,0,0],spd:0,dy:-34}
+];
+const PLAYER={id:"ALPHA",ship:"SERAPH",p:[0,0,0],v:[.12,0,.33],spd:214};
+const dist=p=>Math.hypot(p[0],p[1],p[2]);
+
+const FRAMES={
+  hot:{t:8,label:"REVEAL",cap:["T+8 s · reveal","The ping cycle ended 2 s ago. Everything within 6.7 km is drawn, enemies glow red and show through the pillars. BRAVO has a lock on FOXTROT's Jackal. Someone has locked DELTA out in the fog, but that enemy is outside the radius and not on the map."]},
+  warm:{t:18,label:"COOLING",cap:["T+18 s · cooling","The reveal ended at 12 s. Enemies froze where the ping caught them: hollow markers, a dashed last heading and a LAST SEEN timer. The color shifts from orange to grey as the cooldown runs. BRAVO's line to FOXTROT stays, dimmed."]},
+  cold:{t:40,label:"READY",cap:["T+40 s · cold","The cooldown ended at 26 s. All markers are grey and thin: this is old data, time to ping again. Targeting lines are gone. The wall blueprint stays, and the squad is visible as always."]}
+};
+// ghost age since reveal end (12s). cooldown ends at 26s -> fully cold at age 14
+function heat(t){ if(t<=12) return 1; return Math.max(0,1-(t-12)/14); }
+function mix(a,b,k){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=(pa>>16)*(1-k)+(pb>>16)*k,g=(pa>>8&255)*(1-k)+(pb>>8&255)*k,bl=(pa&255)*(1-k)+(pb&255)*k;return "#"+[r,g,bl].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");}
+function ghostColor(h){ return h>0.5? mix(C.warm,C.enemy,(h-.5)*2) : mix(C.cold,C.warm,h*2); }
+const mmss=s=>"0:"+String(Math.round(s)).padStart(2,"0");
+
+function render(key){
+  const fr=FRAMES[key], t=fr.t;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,xmlns:NS});
+  const defs=el("defs",{},svg);
+  const fb=el("filter",{id:"fog",x:"-5%",y:"-5%",width:"110%",height:"110%"},defs); el("feGaussianBlur",{stdDeviation:"2.6"},fb);
+  const gl=el("filter",{id:"glow",x:"-50%",y:"-50%",width:"200%",height:"200%"},defs); el("feGaussianBlur",{stdDeviation:"3",result:"b"},gl);
+  const mg=el("feMerge",{},gl); el("feMergeNode",{in:"b"},mg); el("feMergeNode",{in:"SourceGraphic"},mg);
+  const rg=el("radialGradient",{id:"fogfill",cx:CX,cy:CY,r:900,gradientUnits:"userSpaceOnUse"},defs);
+  const sr=F*R/Math.sqrt(D*D-R*R);
+  el("stop",{offset:(sr/900).toFixed(3),"stop-color":C.void,"stop-opacity":"0"},rg);
+  el("stop",{offset:((sr+180)/900).toFixed(3),"stop-color":C.void,"stop-opacity":".55"},rg);
+  el("stop",{offset:"1","stop-color":C.void,"stop-opacity":".9"},rg);
+  const ig=el("radialGradient",{id:"inner",cx:CX,cy:CY,r:sr,gradientUnits:"userSpaceOnUse"},defs);
+  el("stop",{offset:"0","stop-color":"#0f2a2a","stop-opacity":".55"},ig);
+  el("stop",{offset:".92","stop-color":"#0f2a2a","stop-opacity":".25"},ig);
+  el("stop",{offset:"1","stop-color":C.bp,"stop-opacity":".10"},ig);
+
+  el("rect",{x:0,y:0,width:W,height:H,fill:C.void},svg);
+  // scanlines texture
+  const sc=el("g",{opacity:".05"},svg); for(let y=0;y<H;y+=4) el("rect",{x:0,y,width:W,height:1,fill:C.bp},sc);
+
+  // sonar sphere fill
+  el("circle",{cx:CX,cy:CY,r:sr,fill:"url(#inner)"},svg);
+
+  // geometry split into crisp / fog
+  const gFog=el("g",{filter:"url(#fog)"},svg), gIn=el("g",{},svg);
+  const step=.35; const FOGLINE=mix(C.bp,C.cold,.65);
+  for(const [a,b] of segs){
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]); const n=Math.max(1,Math.ceil(len/step));
+    for(let i=0;i<n;i++){
+      const k0=i/n,k1=(i+1)/n;
+      const p0=[a[0]+(b[0]-a[0])*k0,a[1]+(b[1]-a[1])*k0,a[2]+(b[2]-a[2])*k0];
+      const p1=[a[0]+(b[0]-a[0])*k1,a[1]+(b[1]-a[1])*k1,a[2]+(b[2]-a[2])*k1];
+      const m=[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(p0[2]+p1[2])/2]; const dm=dist(m);
+      const s0=P(...p0),s1=P(...p1);
+      if(dm<=R){
+        const depthFade=Math.max(.35,Math.min(1,1.25-(s0[2]-D)/14));
+        el("line",{x1:f1(s0[0]),y1:f1(s0[1]),x2:f1(s1[0]),y2:f1(s1[1]),stroke:C.bp,"stroke-width":dm>R-.4?1.6:1,"stroke-opacity":(.62*depthFade).toFixed(2)},gIn);
+      } else {
+        const o=Math.max(.05,.26-(dm-R)*.035);
+        el("line",{x1:f1(s0[0]),y1:f1(s0[1]),x2:f1(s1[0]),y2:f1(s1[1]),stroke:FOGLINE,"stroke-width":1.2,"stroke-opacity":o.toFixed(2)},gFog);
+      }
+    }
+  }
+  // fog veil over everything outside the sphere
+  el("rect",{x:0,y:0,width:W,height:H,fill:"url(#fogfill)"},svg);
+
+  // sphere outline + meridians
+  el("circle",{cx:CX,cy:CY,r:sr,fill:"none",stroke:C.bp,"stroke-opacity":".35","stroke-width":1.2},svg);
+  function ring3d(fn,attrs,parent){let d="";for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;const s=P(...fn(a));d+=(i?"L":"M")+f1(s[0])+" "+f1(s[1]);}return el("path",Object.assign({d,fill:"none"},attrs),parent);}
+  ring3d(a=>[0,R*Math.cos(a),R*Math.sin(a)],{stroke:C.bp,"stroke-opacity":".10","stroke-dasharray":"2 6"},svg);
+  ring3d(a=>[R*Math.cos(a),R*Math.sin(a),0],{stroke:C.bp,"stroke-opacity":".10","stroke-dasharray":"2 6"},svg);
+
+  // reference disc at player altitude
+  const disc=el("g",{},svg);
+  ring3d(a=>[R*Math.cos(a),0,R*Math.sin(a)],{stroke:C.amber,"stroke-opacity":".75","stroke-width":1.6,fill:C.amber,"fill-opacity":".05"},disc);
+  for(const rr of [2,4,6]){
+    ring3d(a=>[rr*Math.cos(a),0,rr*Math.sin(a)],{stroke:C.amber,"stroke-opacity":".22","stroke-width":1},disc);
+    const s=P(rr*Math.sin(Math.PI*0.75),0,rr*Math.cos(Math.PI*0.75));
+    el("text",{x:f1(s[0]+4),y:f1(s[1]+12),class:"m",fill:C.amber,"fill-opacity":".55","font-size":11},disc,rr+" KM");
+  }
+  // cross hairs N-S / E-W
+  for(const [a,b] of [[[0,0,-R],[0,0,R]],[[-R,0,0],[R,0,0]]]){const s0=P(...a),s1=P(...b);el("line",{x1:f1(s0[0]),y1:f1(s0[1]),x2:f1(s1[0]),y2:f1(s1[1]),stroke:C.amber,"stroke-opacity":".25"},disc);}
+  // bearing ticks + labels on the rim
+  for(let deg=0;deg<360;deg+=10){
+    const a=deg*Math.PI/180; const dir=[Math.sin(a),0,Math.cos(a)];
+    const big=deg%20===0;
+    const s0=P(dir[0]*R,0,dir[2]*R), s1=P(dir[0]*(R+(big?.45:.22)),0,dir[2]*(R+(big?.45:.22)));
+    el("line",{x1:f1(s0[0]),y1:f1(s0[1]),x2:f1(s1[0]),y2:f1(s1[1]),stroke:C.amber,"stroke-opacity":".7","stroke-width":big?1.6:1},disc);
+    if(big){const s=P(dir[0]*(R+1.35),0,dir[2]*(R+1.35)); const fs=Math.max(11,Math.min(20,470/s[2]));
+      el("text",{x:f1(s[0]),y:f1(s[1]+fs*.35),"text-anchor":"middle",class:"d","font-weight":"700",fill:C.amber,"fill-opacity":(s[2]<D? .95:.6).toFixed(2),"font-size":fs.toFixed(1)},disc,String(deg).padStart(3,"0"));}
+  }
+
+  const marks=el("g",{},svg), labels=el("g",{},svg);
+
+  function stalk(p,color,op){
+    const top=P(...p), foot=P(p[0],0,p[2]);
+    el("line",{x1:f1(top[0]),y1:f1(top[1]),x2:f1(foot[0]),y2:f1(foot[1]),stroke:color,"stroke-opacity":op,"stroke-width":1.2},marks);
+    el("ellipse",{cx:f1(foot[0]),cy:f1(foot[1]),rx:7,ry:3,fill:"none",stroke:color,"stroke-opacity":op},marks);
+    return top;
+  }
+  function vec(p,v,color,dash,op){
+    const a=P(...p), b=P(p[0]+v[0]*6,p[1]+v[1]*6,p[2]+v[2]*6);
+    el("line",{x1:f1(a[0]),y1:f1(a[1]),x2:f1(b[0]),y2:f1(b[1]),stroke:color,"stroke-width":1.6,"stroke-opacity":op,"stroke-dasharray":dash||"none"},marks);
+    el("circle",{cx:f1(b[0]),cy:f1(b[1]),r:2,fill:color,"fill-opacity":op},marks);
+  }
+  function label(x,y,lines,color,anchor){
+    const g=el("g",{},labels); const ta=anchor||"start"; const dx=ta==="start"?14:-14;
+    lines.forEach((ln,i)=>{
+      el("text",{x:f1(x+dx),y:f1(y-4+i*14),"text-anchor":ta,class:"m","font-size":i?11:12.5,"font-weight":i?(i===1?500:400):600,"letter-spacing":i===1?"1":"0",fill:i===0?color:i===1?C.text:C.muted,"fill-opacity":i===1?".8":"1","paint-order":"stroke",stroke:C.void,"stroke-width":3,"stroke-linejoin":"round"},g,ln);
+    });
+  }
+  function hull(x,y,hp){ // ATI-style hull strip, as in HW2 tactical overlays
+    el("rect",{x:f1(x),y:f1(y),width:64,height:4,fill:C.panel,stroke:C.line},labels);
+    el("rect",{x:f1(x),y:f1(y),width:f1(64*hp),height:4,fill:hp<.4?C.enemy:hp<.7?C.amber:C.friend},labels);
+  }
+  const alt=y=>(y>=0?"▲ ":"▼ ")+Math.abs(y).toFixed(1);
+
+  // targeting threads (hot only, or when the target is hot)
+  if(heat(t)>0){ // line to the target until its marker goes cold
+    const vs=SQUAD[0], e=ENEMY[0]; const a=P(...vs.p), b=P(...e.p);
+    el("line",{x1:f1(a[0]),y1:f1(a[1]),x2:f1(b[0]),y2:f1(b[1]),stroke:C.amber,"stroke-width":1.2,"stroke-dasharray":"6 4","stroke-opacity":t<=12?".9":".45"},marks);
+  }
+
+  // enemies
+  const h=heat(t);
+  ENEMY.forEach(e=>{
+    const hot=t<=12;
+    const col= hot? C.enemy : ghostColor(h);
+    const op= hot? 1 : (.45+.55*h);
+    const top=stalk(e.p,col,(hot?.7:.45*op).toFixed(2));
+    if(hot) vec(e.p,e.v,col,null,.9); else if(e.spd>0) vec(e.p,e.v,col,"3 4",(.6*op).toFixed(2));
+    const [x,y]=top; const s=hot?9:8;
+    const d=`M${f1(x)} ${f1(y-s)} L${f1(x+s)} ${f1(y)} L${f1(x)} ${f1(y+s)} L${f1(x-s)} ${f1(y)} Z`;
+    if(hot){ el("path",{d,fill:col,stroke:C.void,"stroke-width":1.5,filter:"url(#glow)"},marks); }
+    else { el("path",{d,fill:C.void,"fill-opacity":".6",stroke:col,"stroke-width":h>0?1.8:1.2,"stroke-opacity":op.toFixed(2),"stroke-dasharray":h>0?"none":"3 2"},marks);
+      el("circle",{cx:f1(x),cy:f1(y),r:1.8,fill:col},marks); }
+    const age=t-12;
+    const l2= hot? `${dist(e.p).toFixed(1)} KM · ${e.spd} M/S · ${alt(e.p[1])}` : `LAST SEEN ${mmss(age)} · ${alt(e.p[1])}`;
+    label(x,y+(e.dy||0),[e.id,e.ship,l2],col, e.anchor||(e.p[0]>2?"start":"end"));
+  });
+
+  // squad
+  function squadMark(s){
+    const d3=dist(s.p); const scr=P(...s.p);
+    const off= scr[0]<40||scr[0]>W-300||scr[1]<90||scr[1]>H-40;
+    const state= s.atk&&s.hit?"ENGAGING · TARGETED": s.atk?"ENGAGING": s.hit?"TARGETED":"CALM";
+    const sc= s.hit? C.enemy : s.atk? C.amber : C.friend;
+    if(off){
+      // pin to the edge along the direction from the centre
+      const dx=scr[0]-CX, dy=scr[1]-CY; const k=Math.min((W-330-CX)/Math.abs(dx||1),(H-60-CY)/Math.abs(dy||1));
+      const x=CX+dx*k, y=CY+dy*k; const ang=Math.atan2(dy,dx)*180/Math.PI;
+      const g=el("g",{transform:`translate(${f1(x)} ${f1(y)}) rotate(${f1(ang)})`},marks);
+      el("path",{d:"M12 0 L-6 -9 L-2 0 L-6 9 Z",fill:C.friend},g);
+      label(x,y-8,[s.id,s.ship,`${d3.toFixed(1)} KM · ${s.spd} M/S`],C.friend,"end"); hull(x-14-64,y+30,s.hp);
+      return;
+    }
+    const top=stalk(s.p,C.friend,".6");
+    vec(s.p,s.v,C.friend,null,.8);
+    const [x,y]=top;
+    el("path",{d:`M${f1(x)} ${f1(y-10)} L${f1(x+9)} ${f1(y+7)} L${f1(x-9)} ${f1(y+7)} Z`,fill:C.friend,stroke:C.void,"stroke-width":1.5},marks);
+    if(s.hit){ el("circle",{cx:f1(x),cy:f1(y+1),r:15,fill:"none",stroke:C.enemy,"stroke-width":1.5},marks); el("circle",{cx:f1(x),cy:f1(y+1),r:20,fill:"none",stroke:C.enemy,"stroke-opacity":".5"},marks); }
+    if(s.atk){ el("path",{d:`M${f1(x-14)} ${f1(y-12)} h6 M${f1(x+8)} ${f1(y-12)} h6 M${f1(x-14)} ${f1(y-12)} v6 M${f1(x+14)} ${f1(y-12)} v6`,stroke:C.amber,"stroke-width":1.5,fill:"none"},marks); }
+    const anc=s.anchor||(s.p[0]<0?"end":"start");
+    label(x,y,[s.id,s.ship,`${d3.toFixed(1)} KM · ${s.spd} M/S · ${alt(s.p[1])}`,state],C.friend,anc);
+    const last=labels.lastChild.lastChild; last.setAttribute("fill",sc);
+    hull(anc==="start"?x+14:x-14-64,y+52,s.hp);
+  }
+  SQUAD.forEach(squadMark);
+
+  // player
+  { const s=P(0,0,0); const [x,y]=s;
+    vec(PLAYER.p,PLAYER.v,C.amber,null,.9);
+    el("circle",{cx:f1(x),cy:f1(y),r:13,fill:"none",stroke:C.amber,"stroke-width":1.2,"stroke-opacity":".6"},marks);
+    el("path",{d:`M${f1(x)} ${f1(y-8)} L${f1(x+7)} ${f1(y+6)} L${f1(x)} ${f1(y+2)} L${f1(x-7)} ${f1(y+6)} Z`,fill:C.amber},marks);
+    label(x,y+22,["ALPHA (YOU)","SERAPH","214 M/S · HDG 020"],C.amber,"start");
+  }
+
+  /* ---------- HUD chrome ---------- */
+  const hud=el("g",{},svg);
+  // top band
+  el("rect",{x:0,y:0,width:W,height:56,fill:C.void,"fill-opacity":".85"},hud);
+  el("line",{x1:0,y1:56,x2:W,y2:56,stroke:C.line},hud);
+  el("text",{x:28,y:35,class:"m","font-size":14,"font-weight":600,fill:C.text,"letter-spacing":"2"},hud,"SONAR MAP");
+  el("text",{x:150,y:35,class:"m","font-size":12,fill:C.muted,"letter-spacing":"1.5"},hud,"MOUSE ORBIT · WHEEL ZOOM · SHIFT+ARROWS FLY");
+  // centre title like the game
+  el("text",{x:W/2,y:25,"text-anchor":"middle",class:"m","font-size":13,"font-weight":600,fill:C.text,"letter-spacing":"2"},hud,"THE GALLOWS");
+  for(const sx of [-1,1]) for(let i=0;i<3;i++) el("path",{d:`M${W/2+sx*(92+i*9)} 26 l${sx*-5} -9 h3 l${sx*5} 9 z`,fill:C.enemy},hud);
+  el("text",{x:W/2,y:45,"text-anchor":"middle",class:"m","font-size":15,"font-weight":600,fill:C.amber},hud,"23:52");
+
+  // ping status bar (0..26 s)
+  const bx=1080,bw=480,by=22; const sx=s=>bx+bw*s/26;
+  el("text",{x:bx,y:by-6,class:"m","font-size":10.5,fill:C.muted,"letter-spacing":"1.2"},hud,"SONAR PING");
+  el("rect",{x:bx,y:by,width:bw,height:8,fill:C.panel,stroke:C.line},hud);
+  el("rect",{x:sx(0),y:by,width:sx(6)-sx(0),height:8,fill:C.bp,"fill-opacity":".55"},hud);
+  el("rect",{x:sx(6),y:by,width:sx(12)-sx(6),height:8,fill:C.enemy,"fill-opacity":".7"},hud);
+  el("rect",{x:sx(12),y:by+3,width:sx(26)-sx(12),height:2,fill:C.cold},hud);
+  const tc=Math.min(t,26);
+  el("line",{x1:sx(tc),y1:by-4,x2:sx(tc),y2:by+14,stroke:C.amber,"stroke-width":2},hud);
+  const stat= t<6?"BOOST": t<=12? `REVEAL ${(12-t).toFixed(0)} S LEFT` : t<26? `COOLDOWN ${(26-t).toFixed(0)} S` : "READY";
+  el("text",{x:bx+bw,y:by-6,"text-anchor":"end",class:"m","font-size":10.5,"font-weight":600,fill:t>=26?C.friend:C.amber,"letter-spacing":"1.2"},hud,stat);
+  el("text",{x:bx,y:by+24,class:"m","font-size":9.5,fill:C.bpd},hud,"0");
+  el("text",{x:sx(6),y:by+24,"text-anchor":"middle",class:"m","font-size":9.5,fill:C.bpd},hud,"6");
+  el("text",{x:sx(12),y:by+24,"text-anchor":"middle",class:"m","font-size":9.5,fill:C.bpd},hud,"12");
+  el("text",{x:sx(26),y:by+24,"text-anchor":"end",class:"m","font-size":9.5,fill:C.bpd},hud,"26 S");
+
+  // squad roster (right)
+  const rx=1290, ry=90, rw=290;
+  el("rect",{x:rx,y:ry,width:rw,height:38+SQUAD.length*46,fill:C.panel,"fill-opacity":".9",stroke:C.line},hud);
+  el("text",{x:rx+14,y:ry+24,class:"m","font-size":11,fill:C.muted,"letter-spacing":"1.5"},hud,"SQUAD · 4");
+  SQUAD.forEach((s,i)=>{
+    const y=ry+46+i*46;
+    el("line",{x1:rx+10,y1:y-12,x2:rx+rw-10,y2:y-12,stroke:C.line},hud);
+    el("text",{x:rx+14,y:y+5,class:"m","font-size":12.5,"font-weight":600,fill:C.friend},hud,s.id);
+    el("text",{x:rx+160,y:y+5,class:"m","font-size":11,fill:C.muted},hud,s.ship);
+    el("text",{x:rx+rw-14,y:y+5,"text-anchor":"end",class:"m","font-size":11.5,fill:C.text},hud,dist(s.p).toFixed(1)+" KM");
+    el("text",{x:rx+14,y:y+22,class:"m","font-size":10.5,fill:C.muted},hud,`${s.spd} M/S  ${alt(s.p[1])}`);
+    el("rect",{x:rx+92,y:y-8,width:60,height:3,fill:C.line},hud);
+    el("rect",{x:rx+92,y:y-8,width:60*s.hp,height:3,fill:s.hp<.4?C.enemy:s.hp<.7?C.amber:C.friend},hud);
+    const chips=[]; if(s.atk)chips.push(["ENGAGING",C.amber]); if(s.hit)chips.push(["TARGETED",C.enemy]); if(!chips.length)chips.push(["CALM",C.friend]);
+    let cx=rx+rw-14; chips.reverse().forEach(([tx,cc])=>{const w=tx.length*6.6+12; el("rect",{x:cx-w,y:y+11,width:w,height:15,fill:"none",stroke:cc},hud); el("text",{x:cx-w/2,y:y+22,"text-anchor":"middle",class:"m","font-size":9.5,"font-weight":600,fill:cc,"letter-spacing":".8"},hud,tx); cx-=w+5;});
+  });
+
+  // contacts count
+  const cy0=ry+38+SQUAD.length*46+14;
+  el("rect",{x:rx,y:cy0,width:rw,height:64,fill:C.panel,"fill-opacity":".9",stroke:C.line},hud);
+  el("text",{x:rx+14,y:cy0+22,class:"m","font-size":11,fill:C.muted,"letter-spacing":"1.5"},hud,"CONTACTS");
+  el("text",{x:rx+14,y:cy0+48,class:"m","font-size":20,"font-weight":600,fill:t<=12?C.enemy:ghostColor(h)},hud,"4");
+  el("text",{x:rx+40,y:cy0+47,class:"m","font-size":11,fill:C.text},hud,t<=12?"REVEALED · THROUGH WALLS":`GHOSTS · ${mmss(t-12)} OLD`);
+
+  // altitude ladder (left)
+  const lx=70, ly0=150, ly1=800; const ay=v=>ly0+(7-v)/14*(ly1-ly0);
+  el("line",{x1:lx,y1:ly0,x2:lx,y2:ly1,stroke:C.bpd},hud);
+  el("rect",{x:lx-3,y:ay(R),width:6,height:ay(-R)-ay(R),fill:C.bp,"fill-opacity":".12"},hud);
+  for(let v=-7;v<=7;v++){ el("line",{x1:lx-(v%2?4:8),y1:ay(v),x2:lx,y2:ay(v),stroke:C.bpd},hud); if(v%2===0||v===7||v===-7) {} if(v%2===0) el("text",{x:lx-12,y:ay(v)+4,"text-anchor":"end",class:"m","font-size":10,fill:C.muted},hud,(v>0?"+":"")+v); }
+  el("text",{x:lx-30,y:ly0-18,class:"m","font-size":10.5,fill:C.muted,"letter-spacing":"1.2"},hud,"ALT KM");
+  const tick=(v,c,w,o)=>el("line",{x1:lx+4,y1:ay(v),x2:lx+4+w,y2:ay(v),stroke:c,"stroke-width":3,"stroke-opacity":o},hud);
+  SQUAD.forEach(s=>tick(s.p[1],C.friend,14,1));
+  ENEMY.forEach(e=>tick(e.p[1],t<=12?C.enemy:ghostColor(h),14,t<=12?1:.7));
+  el("path",{d:`M${lx+4} ${ay(0)} l14 -7 v14 z`,fill:C.amber},hud);
+  el("text",{x:lx+24,y:ay(0)+4,class:"m","font-size":10,fill:C.amber},hud,"YOU");
+
+  // scale note bottom-left
+  el("text",{x:110,y:H-22,class:"m","font-size":10.5,fill:C.bpd,"letter-spacing":"1"},hud,"PING RADIUS 6.7 KM · SERAPH 4.01 KM × 1.67 · OUTSIDE = KNOWN WALLS, BLURRED · SQUAD EVERYWHERE");
+  return svg;
+}
+
+const screen=document.getElementById("screen"), cap=document.getElementById("cap");
+function show(key){
+  screen.replaceChildren(render(key));
+  const c=FRAMES[key].cap; cap.innerHTML=""; const a=document.createElement("span");a.className="when";a.textContent=c[0];const b=document.createElement("p");b.textContent=c[1];b.className="muted";cap.append(a,b);
+  document.querySelectorAll(".tabs button").forEach(btn=>btn.setAttribute("aria-selected",btn.dataset.f===key?"true":"false"));
+}
+document.querySelectorAll(".tabs button").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.f)));
+show("hot");
+
+/* ---------- timeline ---------- */
+(function(){
+  const s=document.getElementById("tl"); const x0=60,x1=960; const X=t=>x0+(x1-x0)*t/42;
+  const row=(y,a,b,c,txt,sub)=>{el("rect",{x:X(a),y,width:X(b)-X(a),height:22,fill:c,"fill-opacity":".28",stroke:c},s);el("text",{x:X(a)+8,y:y+15,class:"m","font-size":12,"font-weight":600,fill:c},s,txt);if(sub)el("text",{x:X(b)+8,y:y+15,class:"m","font-size":11,fill:C.muted},s,sub);};
+  row(16,0,6,C.bp,"BOOST","sphere grows, blueprint draws in");
+  row(46,6,12,C.enemy,"REVEAL","enemies hot, through walls");
+  row(76,6,26,C.cold,"COOLDOWN 20 S","");
+  // ghost heat gradient
+  const lg=el("linearGradient",{id:"hg",x1:"0",x2:"1"},el("defs",{},s));
+  el("stop",{offset:"0","stop-color":C.enemy},lg);el("stop",{offset:".5","stop-color":C.warm},lg);el("stop",{offset:"1","stop-color":C.cold},lg);
+  el("rect",{x:X(12),y:106,width:X(26)-X(12),height:22,fill:"url(#hg)","fill-opacity":".85"},s);
+  el("rect",{x:X(26),y:106,width:X(42)-X(26),height:22,fill:C.cold,"fill-opacity":".25",stroke:C.cold,"stroke-dasharray":"3 3"},s);
+  el("text",{x:X(12)+8,y:121,class:"m","font-size":12,"font-weight":600,fill:C.void},s,"GHOSTS COOL");
+  el("text",{x:X(26)+8,y:121,class:"m","font-size":12,"font-weight":600,fill:C.cold},s,"COLD · UNTIL THE NEXT PING");
+  el("line",{x1:x0,y1:146,x2:x1,y2:146,stroke:C.bpd},s);
+  for(let t=0;t<=42;t+=2){el("line",{x1:X(t),y1:146,x2:X(t),y2:t%6?150:154,stroke:C.bpd},s);}
+  for(const t of [0,6,12,26,42]) el("text",{x:X(t),y:168,"text-anchor":"middle",class:"m","font-size":11,fill:C.muted},s,t+" s");
+  for(const [t,k] of [[8,"PING"],[18,"COOLING"],[40,"COLD"]]){el("line",{x1:X(t),y1:8,x2:X(t),y2:146,stroke:C.amber,"stroke-dasharray":"2 3"},s);el("text",{x:X(t),y:184,"text-anchor":"middle",class:"m","font-size":10.5,"font-weight":600,fill:C.amber},s,"frame: "+k);}
+  el("text",{x:0,y:15,class:"m","font-size":11,fill:C.muted},s,"T");
+})();
+
+/* ---------- legend ---------- */
+(function(){
+  const items=[
+    ["Player",C.amber,"Orange arrow at the centre of the sphere, in the game's HUD color. The short line shows heading.",g=>{el("circle",{cx:110,cy:36,r:15,fill:"none",stroke:C.amber,"stroke-opacity":".6"},g);el("path",{d:"M110 26 L118 42 L110 37 L102 42 Z",fill:C.amber},g);el("line",{x1:110,y1:36,x2:140,y2:20,stroke:C.amber,"stroke-width":1.6},g);}],
+    ["Squad: calm",C.friend,"Green triangle. Visible anywhere on the map, even in fog.",g=>{el("line",{x1:110,y1:34,x2:110,y2:62,stroke:C.friend,"stroke-opacity":".6"},g);el("ellipse",{cx:110,cy:62,rx:7,ry:3,fill:"none",stroke:C.friend},g);el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);}],
+    ["Squad: engaging",C.amber,"Orange sight brackets. A dashed line runs to the target until the target's marker goes cold.",g=>{el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);el("path",{d:"M96 20 h6 M118 20 h6 M96 20 v6 M124 20 v6",stroke:C.amber,"stroke-width":1.5,fill:"none"},g);el("line",{x1:122,y1:32,x2:190,y2:50,stroke:C.amber,"stroke-dasharray":"6 4"},g);el("path",{d:"M196 42 l8 8 l-8 8 l-8 -8 z",fill:C.enemy},g);}],
+    ["Squad: targeted",C.enemy,"Double red ring. Shows even when the enemy itself is not revealed.",g=>{el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);el("circle",{cx:110,cy:33,r:15,fill:"none",stroke:C.enemy,"stroke-width":1.5},g);el("circle",{cx:110,cy:33,r:21,fill:"none",stroke:C.enemy,"stroke-opacity":".5"},g);}],
+    ["Squad off screen",C.friend,"Arrow at the screen edge pointing at the squadmate, with distance and speed.",g=>{el("path",{d:"M128 36 L104 24 L109 36 L104 48 Z",fill:C.friend},g);el("text",{x:96,y:40,"text-anchor":"end",class:"m","font-size":11,fill:C.muted},g,"18.6 KM");}],
+    ["Enemy hot",C.enemy,"Filled red diamond with a glow and a velocity vector. Lasts for the 6 s reveal.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:C.enemy,filter:"none"},g);el("line",{x1:110,y1:35,x2:150,y2:22,stroke:C.enemy,"stroke-width":1.6},g);el("line",{x1:110,y1:46,x2:110,y2:64,stroke:C.enemy,"stroke-opacity":".6"},g);}],
+    ["Enemy cooling",C.warm,"Hollow diamond, dashed last heading, LAST SEEN timer. Also used for any enemy that was seen and then vanished: smoke, mist, cloak.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:"none",stroke:C.warm,"stroke-width":1.8},g);el("circle",{cx:110,cy:35,r:2,fill:C.warm},g);el("line",{x1:110,y1:35,x2:150,y2:22,stroke:C.warm,"stroke-dasharray":"3 4","stroke-width":1.6},g);}],
+    ["Enemy cold",C.cold,"Thin dashed diamond. Data older than the cooldown: sonar is ready, time to ping.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:"none",stroke:C.cold,"stroke-width":1.2,"stroke-dasharray":"3 2"},g);el("circle",{cx:110,cy:35,r:2,fill:C.cold},g);}],
+    ["Blueprint and fog",C.bp,"The blueprint builds up over the match. Inside the ping radius, sharp lines. Walls known from earlier pings stay outside it, blurred and slightly grey.",g=>{for(let i=0;i<4;i++)el("line",{x1:40+i*22,y1:12,x2:40+i*22,y2:64,stroke:C.bp,"stroke-opacity":".7"},g);for(let i=0;i<4;i++)el("line",{x1:140+i*22,y1:12,x2:140+i*22,y2:64,stroke:C.bp,"stroke-opacity":".2","stroke-width":2.4},g);el("line",{x1:122,y1:6,x2:122,y2:70,stroke:C.amber,"stroke-dasharray":"2 3"},g);}]
+  ];
+  const box=document.getElementById("legend");
+  for(const [name,col,txt,draw] of items){
+    const d=document.createElement("div");d.className="lg";
+    const s=el("svg",{viewBox:"0 0 220 72",preserveAspectRatio:"xMidYMid meet"});draw(el("g",{},s));
+    const b=document.createElement("b");b.textContent=name;b.style.color=col;
+    const p=document.createElement("p");p.textContent=txt;
+    d.append(s,b,p);box.append(d);
+  }
+})();
+})();
+</script>
+
+</body></html>
