@@ -100,7 +100,7 @@ figcaption b{color:var(--text);font:600 12px var(--f-mono);letter-spacing:.06em;
 <header>
   <div class="eyebrow"><i></i>The Citadel · Feature proposal for the Sonar Ping module<i></i> <a href="live/" style="color:var(--bp)">Live prototype</a></div>
   <h1>Sonar Map</h1>
-  <p class="lead">A pilot with <b>Sonar Ping</b> fitted opens the map with its own key (the ping keeps a separate one) and gets a 3D blueprint of the part of the location the ping has heard. Past the ping radius everything fades into fog. Squadmates show anywhere on the map, with distance, speed and combat state. Enemies caught by the ping stay on the map as frozen markers after the reveal ends, and cool down until the next ping.</p>
+  <p class="lead">A tactical layer for The Citadel: a sensors view like the Homeworld&nbsp;2 Sensors Manager for pilots with <b>Sonar Ping</b>. A zoomed-out 3D blueprint of what the ping heard, the squad always visible, and enemy markers that cool down after the reveal.</p>
 </header>
 
 <div class="tabs" role="tablist" aria-label="Concept frame">
@@ -114,18 +114,18 @@ figcaption b{color:var(--text);font:600 12px var(--f-mono);letter-spacing:.06em;
 <section>
   <div class="col">
     <h2>How it fits the module</h2>
-    <p>Timings come from the <a href="https://wiki.thecitadel.com/wiki/Sonar_Ping" style="color:var(--bp)">Sonar Ping</a> wiki page (as of 20 Nov 2026). The map does not change the module's balance. It only shows what the ping already knows.</p>
+    <p>Timings from the <a href="https://wiki.thecitadel.com/wiki/Sonar_Ping" style="color:var(--bp)">Sonar Ping</a> wiki. The map changes no balance: it shows only what the ping already knows.</p>
   </div>
   <div class="timeline" style="overflow-x:auto"><svg id="tl" viewBox="0 0 1000 190" aria-label="Ping timeline"></svg></div>
   <div class="tbl col" style="max-width:900px"><table>
     <thead><tr><th>What</th><th>In the game today</th><th>What the map adds</th></tr></thead>
     <tbody>
-      <tr><td>Sensor boost</td><td class="num">6 s · +67% (Seraph 4.01 → 6.7 km)</td><td>The wave front expands across the blueprint. Everything it reaches gets drawn in lines.</td></tr>
-      <tr><td>Reveal</td><td class="num">6 s after the cycle ends</td><td>Enemies glow red, visible through walls, with a velocity vector.</td></tr>
-      <tr><td>Cooldown</td><td class="num">20 s from deactivation</td><td>Markers cool down over exactly those 20 s. A fully cold marker means you can ping again.</td></tr>
-      <tr><td>Heat</td><td class="num">20 GJ once + 4 GJ/s</td><td>No change. Opening the map is free; only the ping itself makes heat.</td></tr>
-      <tr><td>Lost contact</td><td class="num">Enemy drops out of sight</td><td>Same cooling marker as after a ping. Any enemy that was visible and vanished (smoke, mist, cloak) leaves a ghost where it was last seen.</td></tr>
-      <tr><td>Cloaked ships</td><td class="num">CLOAKED is not revealed</td><td>Not on the map either. The map never knows more than the module.</td></tr>
+      <tr><td>Sensor boost</td><td class="num">6 s · +67% (Seraph 4.01 → 6.7 km)</td><td>The wave draws the walls it reaches.</td></tr>
+      <tr><td>Reveal</td><td class="num">6 s after the cycle ends</td><td>Enemies glow red through walls.</td></tr>
+      <tr><td>Cooldown</td><td class="num">20 s from deactivation</td><td>Markers cool down; cold means ping is ready.</td></tr>
+      <tr><td>Heat</td><td class="num">20 GJ once + 4 GJ/s</td><td>No change. The map itself is free.</td></tr>
+      <tr><td>Lost contact</td><td class="num">Enemy drops out of sight</td><td>Leaves a cooling marker where last seen.</td></tr>
+      <tr><td>Cloaked ships</td><td class="num">CLOAKED is not revealed</td><td>Not on the map either.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -133,7 +133,7 @@ figcaption b{color:var(--text);font:600 12px var(--f-mono);letter-spacing:.06em;
 <section>
   <div class="col">
     <h2>Markers</h2>
-    <p>Shape tells you who it is; color tells you how fresh the data is. Every marker has a stalk down to the plane and an altitude number, as in Homeworld 2. Without them you can't tell who is above and who is below in a shaft.</p>
+    <p>Shape is who, color is how fresh. Stalks and altitude numbers show who is above or below.</p>
   </div>
   <div class="legend" id="legend"></div>
 </section>
@@ -141,17 +141,17 @@ figcaption b{color:var(--text);font:600 12px var(--f-mono);letter-spacing:.06em;
 <section>
   <div class="col">
     <h2>Squad on the map</h2>
-    <p>Squadmates are visible across the whole location, even through fog. A squadmate off screen pins to the screen edge as an arrow with distance. Each one gets a row in the squad list and a label by the marker. Enemy markers from your ping are shared with your squad only, not with the whole faction.</p>
+    <p>Squadmates show anywhere, even through fog; off screen they pin to the edge. Your ping markers are shared with the squad only.</p>
   </div>
   <div class="tbl col" style="max-width:900px"><table>
     <thead><tr><th>Field</th><th>Example</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>Callsign and ship</td><td class="num">BRAVO<br>RUNE</td><td>Two lines, as above ships in the game: callsign on top in the team color, ship name under it</td></tr>
-      <tr><td>Distance</td><td class="num">3.6 KM</td><td>Straight-line 3D distance from the player</td></tr>
-      <tr><td>Altitude</td><td class="num">▲ 1.1 KM</td><td>Relative to the player's plane</td></tr>
-      <tr><td>Speed</td><td class="num">288 M/S</td><td>Current speed, with a short heading vector</td></tr>
-      <tr><td>Hull</td><td class="num">▬▬▬▭ 34%</td><td>A strip under the label, like the HW2 tactical overlays (ATI). Shows at a glance who needs cover</td></tr>
-      <tr><td>State</td><td><span class="chip c-calm">CALM</span> <span class="chip c-atk">ENGAGING</span> <span class="chip c-hit">TARGETED</span></td><td>CALM: they hold no lock and nobody holds one on them. ENGAGING: they have locked an enemy. TARGETED: an enemy has locked them. Both combat flags can be on at once.</td></tr>
+      <tr><td>Callsign and ship</td><td class="num">BRAVO<br>RUNE</td><td>Two lines, as in game</td></tr>
+      <tr><td>Distance</td><td class="num">3.6 KM</td><td>3D, from the player</td></tr>
+      <tr><td>Altitude</td><td class="num">▲ 1.1 KM</td><td>Relative to the player</td></tr>
+      <tr><td>Speed</td><td class="num">288 M/S</td><td>With a heading vector</td></tr>
+      <tr><td>Hull</td><td class="num">▬▬▬▭ 34%</td><td>Strip under the label, like HW2 ATI</td></tr>
+      <tr><td>State</td><td><span class="chip c-calm">CALM</span> <span class="chip c-atk">ENGAGING</span> <span class="chip c-hit">TARGETED</span></td><td>Engaging: they locked someone. Targeted: someone locked them.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -159,45 +159,45 @@ figcaption b{color:var(--text);font:600 12px var(--f-mono);letter-spacing:.06em;
 <section>
   <div class="col">
     <h2>What we took from Homeworld 2, and what changed</h2>
-    <p>Homeworld fights in open space, where one horizontal plane with stalks is enough. Citadel locations are different: vertical shafts, kilometre-tall pillars, trusses, cables and thick fog. So the plane stays as the reference, walls are drawn as wireframe, and an altitude scale is added.</p>
+    <p>Homeworld is open space; Citadel is shafts, pillars and fog. So walls become wireframe and an altitude scale is added.</p>
   </div>
   <div class="tbl col" style="max-width:900px"><table>
     <thead><tr><th>Element</th><th>Homeworld 2</th><th>Citadel sonar map</th></tr></thead>
     <tbody>
       <tr><td>Reference plane</td><td>Disc at fleet height, grid</td><td>Disc at the player's height, rings at 2 / 4 / 6 km</td></tr>
       <tr><td>Bearing</td><td>000–340 scale along the horizon</td><td>Same scale around the edge of the ping radius</td></tr>
-      <tr><td>Altitude</td><td>Stalk from ship to plane</td><td>Stalk plus a ▲/▼ number and a side altitude scale over ±7 km, because the shafts are deep</td></tr>
-      <tr><td>Sensors</td><td>Translucent sphere</td><td>Sphere of ping radius. Sharp blueprint inside, blurred fog outside</td></tr>
-      <tr><td>Terrain</td><td>Almost none, just nebulae</td><td>Wireframe of walls, pillars, trusses and cables as the ping heard them</td></tr>
-      <tr><td>Ping</td><td>Sensors Ping: lifts fog of war, enemy visible for a limited time</td><td>Sonar Ping: same, plus a trail of cooling markers</td></tr>
-      <tr><td>Colors</td><td>Own ships green, allies yellow, enemy red, sensors blue</td><td>Squad green, player orange (Citadel HUD color), enemy red → orange → grey</td></tr>
-      <tr><td>Mode</td><td>No pause, every command works from the map</td><td>Same: an overlay over flight, weapons and modules still work</td></tr>
-      <tr><td>Camera on open</td><td>Pulls back to show the whole mission map</td><td>Frames the ping sphere and the whole squad, far ones included</td></tr>
+      <tr><td>Altitude</td><td>Stalk from ship to plane</td><td>Stalk, ▲/▼ number, side scale ±7 km</td></tr>
+      <tr><td>Sensors</td><td>Translucent sphere</td><td>Ping sphere; blurred outside</td></tr>
+      <tr><td>Terrain</td><td>Almost none, just nebulae</td><td>Wireframe of what the ping heard</td></tr>
+      <tr><td>Ping</td><td>Lifts fog of war for a while</td><td>Same, plus cooling markers</td></tr>
+      <tr><td>Colors</td><td>Green own, red enemy, blue sensors</td><td>Squad green, player orange, enemy red → grey</td></tr>
+      <tr><td>Mode</td><td>No pause</td><td>No pause, weapons still work</td></tr>
+      <tr><td>Camera on open</td><td>Pulls back to the whole map</td><td>Frames the ping and the squad</td></tr>
     </tbody>
   </table></div>
   <div class="refs">
-    <figure><img src="ref/hw2-sensors.jpg" alt="Homeworld 2 sensors view: disc, bearing scale, sphere"><figcaption><b>Homeworld 2 · Sensors</b>Disc, bearing scale and sphere: the base of the layout.</figcaption></figure>
-    <figure><img src="ref/gallows.jpg" alt="The Gallows: vertical gap between huge walls"><figcaption><b>The Gallows</b>A vertical gap between walls. This is why there is a side altitude scale.</figcaption></figure>
-    <figure><img src="ref/foundry.jpg" alt="Foundry Descent: a fight in a dark hall"><figcaption><b>Foundry Descent</b>Dark and cramped, enemy behind a bulkhead. This is where seeing through walls matters.</figcaption></figure>
-    <figure><img src="ref/red-shaft.jpg" alt="Red shaft with a pillar and trusses"><figcaption><b>Pillar and trusses</b>Typical geometry: a core, cross trusses, cables.</figcaption></figure>
-    <figure><img src="ref/hall.jpg" alt="Slanted hall with debris"><figcaption><b>Slanted hall</b>Wall ribs and debris. The blueprint keeps only the large forms.</figcaption></figure>
-    <figure><img src="ref/ganden.jpg" alt="Ganden hub: city blocks"><figcaption><b>Ganden</b>A hub of blocks. Hubs allow only duels, so the map can stay off there.</figcaption></figure>
+    <figure><img src="ref/hw2-sensors.jpg" alt="Homeworld 2 sensors view: disc, bearing scale, sphere"><figcaption><b>Homeworld 2 · Sensors</b>Base of the layout.</figcaption></figure>
+    <figure><img src="ref/gallows.jpg" alt="The Gallows: vertical gap between huge walls"><figcaption><b>The Gallows</b>Why there is an altitude scale.</figcaption></figure>
+    <figure><img src="ref/foundry.jpg" alt="Foundry Descent: a fight in a dark hall"><figcaption><b>Foundry Descent</b>Where seeing through walls matters.</figcaption></figure>
+    <figure><img src="ref/red-shaft.jpg" alt="Red shaft with a pillar and trusses"><figcaption><b>Pillar and trusses</b>Typical geometry.</figcaption></figure>
+    <figure><img src="ref/hall.jpg" alt="Slanted hall with debris"><figcaption><b>Slanted hall</b>Blueprint keeps only large forms.</figcaption></figure>
+    <figure><img src="ref/ganden.jpg" alt="Ganden hub: city blocks"><figcaption><b>Ganden</b>Duel-only hub: map can stay off.</figcaption></figure>
   </div>
 </section>
 
 <section>
   <div class="col">
     <h2>What the Homeworld 2 manual adds</h2>
-    <p>Five places in the manual that back the concept directly or give ideas for the dynamic stage.</p>
+    <p>Where the manual backs the concept.</p>
   </div>
   <div class="tbl col" style="max-width:900px"><table>
     <thead><tr><th>In the manual</th><th>What it says</th><th>What we take</th></tr></thead>
     <tbody>
-      <tr><td>Sensors Ping</td><td>A command for sensor-equipped ships: reveals all fog of war and shows the enemy for a limited time. Best used in the Sensors Manager</td><td>A direct precedent for pairing a ping with a map. A good argument for the developers</td></tr>
-      <tr><td>Sensors Manager, p. 38</td><td>Sensor spheres show only in this mode. You can do everything without leaving it. On entry the camera shows the whole map, with a compass around the edge</td><td>Ping sphere, bearing scale, no pause, auto-framing on the squad</td></tr>
-      <tr><td>Movement disk</td><td>Pick a point on the plane, hold the button and drag up or down to get a 3D coordinate</td><td>Not taken. The map shows information only; it gives no orders</td></tr>
-      <tr><td>ATI, p. 40</td><td>Every ship has an overlay: command status, tactical status, health</td><td>Hull strip and state chip on every squadmate</td></tr>
-      <tr><td>Probes, p. 54</td><td>Proximity Sensor detects cloaked ships. Sensors Distortion Probe scrambles enemy sensors</td><td>Not taken. Smoke and mist keep working as they do now; an enemy who vanishes into a cloud leaves a cooling marker</td></tr>
+      <tr><td>Sensors Ping</td><td>Reveals the enemy for a while; best used in the Sensors Manager</td><td>Precedent for ping + map</td></tr>
+      <tr><td>Sensors Manager, p. 38</td><td>Sensor spheres, no pause, camera shows the whole map</td><td>Ping sphere, bearing scale, auto-framing</td></tr>
+      <tr><td>Movement disk</td><td>3D move orders on the plane</td><td>Not taken: the map gives no orders</td></tr>
+      <tr><td>ATI, p. 40</td><td>Status and health overlay on every ship</td><td>Hull strip and state chip</td></tr>
+      <tr><td>Probes, p. 54</td><td>Detect cloak, jam sensors</td><td>Not taken</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -205,19 +205,19 @@ figcaption b{color:var(--text);font:600 12px var(--f-mono);letter-spacing:.06em;
 <section>
   <div class="col">
     <h2>Decisions</h2>
-    <p>Agreed after the first review. All points are settled.</p>
+    <p>Settled after the first review.</p>
   </div>
   <div class="tbl col" style="max-width:900px"><table>
     <thead><tr><th>Question</th><th>Decision</th></tr></thead>
     <tbody>
-      <tr><td>Map key and ping</td><td>Two separate keys. The ping fires from its module key; the map key only opens the map.</td></tr>
-      <tr><td>Wall blueprint</td><td>Builds up over the match. Outside the current ping radius, known walls stay blurred and slightly grey.</td></tr>
-      <tr><td>Map while the sonar is idle</td><td>Drawn only within line of sight: up to the normal sensor range (4.01 km on a Seraph), nothing behind pillars or around corners. Through-wall drawing to 6.7 km happens only while the ping is active (boost and reveal).</td></tr>
-      <tr><td>Who sees your ping markers</td><td>Your squad only, not every ally in the faction.</td></tr>
-      <tr><td>Orbiting the map</td><td>The mouse. The ship flies on Shift (thrust) and the arrow keys (turns), so the mouse is free.</td></tr>
-      <tr><td>Smoke, mist, cloak</td><td>No new jamming. Any enemy that was visible and then vanished gets a cooling marker, the same as after a ping.</td></tr>
-      <tr><td>Targeting lines</td><td>Shown while the target's marker is hot or cooling. Gone once it is cold.</td></tr>
-      <tr><td>"Go here" marker</td><td>Not needed. No shared 3D waypoints on the map.</td></tr>
+      <tr><td>Map key and ping</td><td>Separate keys.</td></tr>
+      <tr><td>Wall blueprint</td><td>Builds up over the match; blurred grey outside the ping.</td></tr>
+      <tr><td>Map while the sonar is idle</td><td>Line of sight only, up to normal sensor range.</td></tr>
+      <tr><td>Who sees your ping markers</td><td>Squad only.</td></tr>
+      <tr><td>Orbiting the map</td><td>Mouse; the ship flies on Shift and arrows / WASD.</td></tr>
+      <tr><td>Smoke, mist, cloak</td><td>No new jamming; vanished enemies leave a cooling marker.</td></tr>
+      <tr><td>Targeting lines</td><td>Only while the marker is not cold.</td></tr>
+      <tr><td>"Go here" marker</td><td>Not needed.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -289,9 +289,9 @@ const PLAYER={id:"ALPHA",ship:"SERAPH",p:[0,0,0],v:[.12,0,.33],spd:214};
 const dist=p=>Math.hypot(p[0],p[1],p[2]);
 
 const FRAMES={
-  hot:{t:8,label:"REVEAL",cap:["T+8 s · reveal","The ping cycle ended 2 s ago. Everything within 6.7 km is drawn, enemies glow red and show through the pillars. BRAVO has a lock on FOXTROT's Jackal. Someone has locked DELTA out in the fog, but that enemy is outside the radius and not on the map."]},
-  warm:{t:18,label:"COOLING",cap:["T+18 s · cooling","The reveal ended at 12 s. Enemies froze where the ping caught them: hollow markers, a dashed last heading and a LAST SEEN timer. The color shifts from orange to grey as the cooldown runs. BRAVO's line to FOXTROT stays, dimmed."]},
-  cold:{t:40,label:"READY",cap:["T+40 s · cold","The cooldown ended at 26 s. All markers are grey and thin: this is old data, time to ping again. Targeting lines are gone. The wall blueprint stays, and the squad is visible as always."]}
+  hot:{t:8,label:"REVEAL",cap:["T+8 s · reveal","Everything within 6.7 km is drawn; enemies glow red through pillars. DELTA is locked by an enemy outside the radius."]},
+  warm:{t:18,label:"COOLING",cap:["T+18 s · cooling","Enemies froze where the ping caught them and fade from orange to grey."]},
+  cold:{t:40,label:"READY",cap:["T+40 s · cold","Old data, time to ping again. The blueprint and the squad stay."]}
 };
 // ghost age since reveal end (12s). cooldown ends at 26s -> fully cold at age 14
 function heat(t){ if(t<=12) return 1; return Math.max(0,1-(t-12)/14); }
@@ -559,15 +559,15 @@ show("hot");
 /* ---------- legend ---------- */
 (function(){
   const items=[
-    ["Player",C.amber,"Orange arrow at the centre of the sphere, in the game's HUD color. The short line shows heading.",g=>{el("circle",{cx:110,cy:36,r:15,fill:"none",stroke:C.amber,"stroke-opacity":".6"},g);el("path",{d:"M110 26 L118 42 L110 37 L102 42 Z",fill:C.amber},g);el("line",{x1:110,y1:36,x2:140,y2:20,stroke:C.amber,"stroke-width":1.6},g);}],
-    ["Squad: calm",C.friend,"Green triangle. Visible anywhere on the map, even in fog.",g=>{el("line",{x1:110,y1:34,x2:110,y2:62,stroke:C.friend,"stroke-opacity":".6"},g);el("ellipse",{cx:110,cy:62,rx:7,ry:3,fill:"none",stroke:C.friend},g);el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);}],
-    ["Squad: engaging",C.amber,"Orange sight brackets. A dashed line runs to the target until the target's marker goes cold.",g=>{el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);el("path",{d:"M96 20 h6 M118 20 h6 M96 20 v6 M124 20 v6",stroke:C.amber,"stroke-width":1.5,fill:"none"},g);el("line",{x1:122,y1:32,x2:190,y2:50,stroke:C.amber,"stroke-dasharray":"6 4"},g);el("path",{d:"M196 42 l8 8 l-8 8 l-8 -8 z",fill:C.enemy},g);}],
-    ["Squad: targeted",C.enemy,"Double red ring. Shows even when the enemy itself is not revealed.",g=>{el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);el("circle",{cx:110,cy:33,r:15,fill:"none",stroke:C.enemy,"stroke-width":1.5},g);el("circle",{cx:110,cy:33,r:21,fill:"none",stroke:C.enemy,"stroke-opacity":".5"},g);}],
-    ["Squad off screen",C.friend,"Arrow at the screen edge pointing at the squadmate, with distance and speed.",g=>{el("path",{d:"M128 36 L104 24 L109 36 L104 48 Z",fill:C.friend},g);el("text",{x:96,y:40,"text-anchor":"end",class:"m","font-size":11,fill:C.muted},g,"18.6 KM");}],
-    ["Enemy hot",C.enemy,"Filled red diamond with a glow and a velocity vector. Lasts for the 6 s reveal.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:C.enemy,filter:"none"},g);el("line",{x1:110,y1:35,x2:150,y2:22,stroke:C.enemy,"stroke-width":1.6},g);el("line",{x1:110,y1:46,x2:110,y2:64,stroke:C.enemy,"stroke-opacity":".6"},g);}],
-    ["Enemy cooling",C.warm,"Hollow diamond, dashed last heading, LAST SEEN timer. Also used for any enemy that was seen and then vanished: smoke, mist, cloak.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:"none",stroke:C.warm,"stroke-width":1.8},g);el("circle",{cx:110,cy:35,r:2,fill:C.warm},g);el("line",{x1:110,y1:35,x2:150,y2:22,stroke:C.warm,"stroke-dasharray":"3 4","stroke-width":1.6},g);}],
-    ["Enemy cold",C.cold,"Thin dashed diamond. Data older than the cooldown: sonar is ready, time to ping.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:"none",stroke:C.cold,"stroke-width":1.2,"stroke-dasharray":"3 2"},g);el("circle",{cx:110,cy:35,r:2,fill:C.cold},g);}],
-    ["Blueprint and fog",C.bp,"The blueprint builds up over the match. Inside the ping radius, sharp lines. Walls known from earlier pings stay outside it, blurred and slightly grey.",g=>{for(let i=0;i<4;i++)el("line",{x1:40+i*22,y1:12,x2:40+i*22,y2:64,stroke:C.bp,"stroke-opacity":".7"},g);for(let i=0;i<4;i++)el("line",{x1:140+i*22,y1:12,x2:140+i*22,y2:64,stroke:C.bp,"stroke-opacity":".2","stroke-width":2.4},g);el("line",{x1:122,y1:6,x2:122,y2:70,stroke:C.amber,"stroke-dasharray":"2 3"},g);}]
+    ["Player",C.amber,"Orange arrow at the centre, with heading.",g=>{el("circle",{cx:110,cy:36,r:15,fill:"none",stroke:C.amber,"stroke-opacity":".6"},g);el("path",{d:"M110 26 L118 42 L110 37 L102 42 Z",fill:C.amber},g);el("line",{x1:110,y1:36,x2:140,y2:20,stroke:C.amber,"stroke-width":1.6},g);}],
+    ["Squad: calm",C.friend,"Green triangle, visible anywhere.",g=>{el("line",{x1:110,y1:34,x2:110,y2:62,stroke:C.friend,"stroke-opacity":".6"},g);el("ellipse",{cx:110,cy:62,rx:7,ry:3,fill:"none",stroke:C.friend},g);el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);}],
+    ["Squad: engaging",C.amber,"Brackets and a dashed line to the target.",g=>{el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);el("path",{d:"M96 20 h6 M118 20 h6 M96 20 v6 M124 20 v6",stroke:C.amber,"stroke-width":1.5,fill:"none"},g);el("line",{x1:122,y1:32,x2:190,y2:50,stroke:C.amber,"stroke-dasharray":"6 4"},g);el("path",{d:"M196 42 l8 8 l-8 8 l-8 -8 z",fill:C.enemy},g);}],
+    ["Squad: targeted",C.enemy,"Double red ring, even if the enemy is hidden.",g=>{el("path",{d:"M110 22 L119 39 L101 39 Z",fill:C.friend},g);el("circle",{cx:110,cy:33,r:15,fill:"none",stroke:C.enemy,"stroke-width":1.5},g);el("circle",{cx:110,cy:33,r:21,fill:"none",stroke:C.enemy,"stroke-opacity":".5"},g);}],
+    ["Squad off screen",C.friend,"Edge arrow with distance.",g=>{el("path",{d:"M128 36 L104 24 L109 36 L104 48 Z",fill:C.friend},g);el("text",{x:96,y:40,"text-anchor":"end",class:"m","font-size":11,fill:C.muted},g,"18.6 KM");}],
+    ["Enemy hot",C.enemy,"Red diamond during the 6 s reveal.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:C.enemy,filter:"none"},g);el("line",{x1:110,y1:35,x2:150,y2:22,stroke:C.enemy,"stroke-width":1.6},g);el("line",{x1:110,y1:46,x2:110,y2:64,stroke:C.enemy,"stroke-opacity":".6"},g);}],
+    ["Enemy cooling",C.warm,"Hollow diamond, last seen. Also for enemies lost in smoke or cloak.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:"none",stroke:C.warm,"stroke-width":1.8},g);el("circle",{cx:110,cy:35,r:2,fill:C.warm},g);el("line",{x1:110,y1:35,x2:150,y2:22,stroke:C.warm,"stroke-dasharray":"3 4","stroke-width":1.6},g);}],
+    ["Enemy cold",C.cold,"Dashed grey: time to ping.",g=>{el("path",{d:"M110 24 l11 11 l-11 11 l-11 -11 z",fill:"none",stroke:C.cold,"stroke-width":1.2,"stroke-dasharray":"3 2"},g);el("circle",{cx:110,cy:35,r:2,fill:C.cold},g);}],
+    ["Blueprint and fog",C.bp,"Sharp inside the ping, blurred grey outside.",g=>{for(let i=0;i<4;i++)el("line",{x1:40+i*22,y1:12,x2:40+i*22,y2:64,stroke:C.bp,"stroke-opacity":".7"},g);for(let i=0;i<4;i++)el("line",{x1:140+i*22,y1:12,x2:140+i*22,y2:64,stroke:C.bp,"stroke-opacity":".2","stroke-width":2.4},g);el("line",{x1:122,y1:6,x2:122,y2:70,stroke:C.amber,"stroke-dasharray":"2 3"},g);}]
   ];
   const box=document.getElementById("legend");
   for(const [name,col,txt,draw] of items){
