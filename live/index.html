@@ -195,7 +195,7 @@ cv.addEventListener("keydown",e=>{
 cv.addEventListener("keyup",e=>{const k=KEYMAP[e.code];if(k)keys.delete(k);});
 cv.addEventListener("blur",()=>keys.clear());
 let drag=null;
-const fly={yaw:0,pitch:.22,dist:.9};
+const fly={yaw:0,pitch:.22,dist:4};
 cv.addEventListener("pointerdown",e=>{cv.focus();drag={x:e.clientX,y:e.clientY,yaw:sim.map?cam.yaw:fly.yaw,pitch:sim.map?cam.pitch:fly.pitch};cv.setPointerCapture(e.pointerId);});
 cv.addEventListener("pointermove",e=>{if(!drag)return;const s=W/cv.clientWidth,dx=(e.clientX-drag.x)*s,dy=(e.clientY-drag.y)*s;
   if(sim.map){cam.yaw=drag.yaw+dx*.005;cam.pitch=Math.max(.08,Math.min(1.35,drag.pitch+dy*.004));}
@@ -211,7 +211,7 @@ document.getElementById("b-ping").onclick=()=>{firePing();cv.focus();};
 document.getElementById("b-map").onclick=()=>{toggleMap();cv.focus();};
 document.getElementById("b-pause").onclick=()=>{togglePause();cv.focus();};
 document.getElementById("b-speed").oninput=e=>{sim.speed=+e.target.value;document.getElementById("speed-out").textContent=sim.speed+"×";};
-document.getElementById("b-view").onclick=()=>{cam.yaw=-28*Math.PI/180;cam.pitch=27*Math.PI/180;cam.D=23;fly.yaw=0;fly.pitch=.22;fly.dist=.9;cv.focus();};
+document.getElementById("b-view").onclick=()=>{cam.yaw=-28*Math.PI/180;cam.pitch=27*Math.PI/180;cam.D=23;fly.yaw=0;fly.pitch=.22;fly.dist=4;cv.focus();};
 document.getElementById("b-reset").onclick=()=>{reset();syncView();cv.focus();};
 
 /* ---------- vectors, flight constants, rubber walls ---------- */
