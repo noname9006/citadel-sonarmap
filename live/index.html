@@ -51,7 +51,11 @@ p{margin:0}
 .keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted)}
 .keys span{display:flex;gap:6px;align-items:center}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;padding-top:20px}
-.cols > div{display:grid;gap:10px;align-content:start;min-width:0}
+.cols{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.cols section{display:grid;gap:10px;align-content:start;min-width:0}
+.side{display:grid;gap:28px;align-content:start;min-width:0}
+.pitch{border-left:2px solid var(--amber);padding-left:16px}
+.pitch p{max-width:60ch}
 ul{margin:0;padding-left:1.1em;display:grid;gap:6px;color:var(--muted)}
 ul b{color:var(--text);font-weight:600}
 </style>
@@ -60,7 +64,7 @@ ul b{color:var(--text);font-weight:600}
 <header>
   <div class="eyebrow"><i></i>The Citadel · Sonar Ping · dynamic prototype<i></i> <a href="../">Static concept and decisions</a></div>
   <h1>Sonar Map Live</h1>
-  <p class="lead">A running version of the sonar map in a Gallows-like shaft. Fly ALPHA, fire the ping, and watch the wave draw the walls, enemies light up, freeze and cool. Squadmates fly and fight on their own. Click the map first so it takes the keys.</p>
+  <p class="lead">A playable sonar map in a Gallows-like shaft. Click the map, fly ALPHA, press F to ping.</p>
 </header>
 
 <div class="stage"><div class="vp"><canvas id="gl" hidden aria-hidden="true"></canvas><canvas id="cv" tabindex="0" aria-label="Live sonar map. Click to focus; Shift and arrow or WASD keys fly the ship, F pings, M switches between sonar map and flight view, mouse drag orbits, wheel zooms."></canvas></div></div>
@@ -86,27 +90,37 @@ ul b{color:var(--text);font-weight:600}
 </div>
 
 <div class="cols">
-  <div>
+  <div class="side">
+    <section class="pitch">
+      <h2>The idea</h2>
+      <p>Give The Citadel a tactical layer: a sensors view in the spirit of the Homeworld&nbsp;2 Sensors Manager, for pilots who carry the Sonar Ping module.</p>
+      <ul>
+        <li><b>Zoomed-out overview.</b> Pull back from the cockpit to see the whole area around you at once.</li>
+        <li><b>Squad on the map.</b> Squadmates always show, with their state: calm, engaging, targeted.</li>
+        <li><b>Location blueprint.</b> Each ping draws the walls; the map keeps what you have scanned.</li>
+        <li><b>Enemy memory.</b> Pinged enemies show through walls, then freeze and fade as the info goes stale.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Simplified in the prototype</h2>
+      <ul>
+        <li>Other ships fly scripted loops through walls; no real combat.</li>
+        <li>Line of sight uses simple boxes; squadmates do not share sight.</li>
+        <li>Ranges, hull rates and the F / M keys are placeholders.</li>
+      </ul>
+    </section>
+  </div>
+  <section>
     <h2>What to try</h2>
     <ul>
-      <li><b>Ping, then wait.</b> The wave sweeps out to 6.7 km over 6 s and draws the walls. At 6 s enemies in range go red through walls for 6 s, then freeze and cool from orange to grey by 26 s, when the ping is ready again.</li>
-      <li><b>Let the sonar go idle.</b> After the reveal (12 s) the map shrinks to what ALPHA can actually see: 4.01 km, and nothing behind a pillar or around a corner. Turn and fly, and the lit area follows your line of sight.</li>
-      <li><b>Fly away from scanned walls.</b> The blueprint stays. Walls you have scanned or seen but cannot see right now stay on the map, blurred and grey. While the sonar is active, the inner dashed ring marks your normal sight range.</li>
-      <li><b>Switch to the flight view (M).</b> The same shaft in 3D from behind ALPHA, with callsign tags over ships. Enemies you have seen or pinged keep their markers through walls, and the ping wave shows as a growing sphere.</li>
-      <li><b>Fly into a pillar.</b> ALPHA bounces off and the screen edge flashes CONTACT. The ship turns freely on both axes and keeps its attitude when you let go of the keys.</li>
-      <li><b>Watch HOTEL.</b> The Skoll cloaks every 30 s. When it drops out of sight it leaves a cooling marker, and a ping cannot reveal it while cloaked.</li>
-      <li><b>Watch the squad list.</b> States switch between CALM, ENGAGING and TARGETED as enemies come within lock range. Hull drains while targeted.</li>
+      <li><b>Ping, then wait.</b> The wave draws walls out to 6.7 km. Enemies light up red, then freeze and cool to grey. Ready again at 26 s.</li>
+      <li><b>Let the sonar go idle.</b> The map shrinks to what ALPHA can actually see.</li>
+      <li><b>Fly away from scanned walls.</b> They stay on the map, blurred and grey.</li>
+      <li><b>Press M.</b> The same shaft in 3D, with markers on enemies you have seen.</li>
+      <li><b>Watch HOTEL.</b> The Skoll cloaks every 30 s and leaves a cooling marker.</li>
+      <li><b>Watch the squad list.</b> CALM, ENGAGING, TARGETED as enemies close in.</li>
     </ul>
-  </div>
-  <div>
-    <h2>Simplified in the prototype</h2>
-    <ul>
-      <li>Other ships fly scripted loops and pass through walls; there is no real combat. ALPHA bounces off pillars, trusses, walls and the shaft floor like hard rubber.</li>
-      <li>Line of sight is checked against pillars, trusses and the west wall as simple boxes, from ALPHA to the middle of each wall piece. Squadmates do not share their own sight.</li>
-      <li>Lock range is 3.2 km for everyone. Hull loss and repair rates are placeholders.</li>
-      <li>Key letters F and M are placeholders for whatever the game binds.</li>
-    </ul>
-  </div>
+  </section>
 </div>
 </div>
 
