@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.thecitadel.com/"><img src="assets/header.jpg" width="100%" alt="Citadel · Sonar Map: a Homeworld 2-style Sensors Manager for the Sonar Ping module"></a>
+  <a href="https://www.thecitadel.com/"><img src="assets/header.webp" width="100%" alt="Citadel · Sonar Map: a Homeworld 2-style Sensors Manager for the Sonar Ping module. Inside the machine. Into the war. The world hates you."></a>
 </p>
 
 <p align="center">
@@ -8,11 +8,9 @@
   <a href="https://discord.gg/thecitadel"><img src="assets/btn-discord.png" height="46" alt="Citadel Discord"></a>
 </p>
 
-<p align="center"><sub>Unofficial fan concept · playable in the browser</sub></p>
-
 <p align="center">
   <a href="https://noname9006.github.io/citadel-sonarmap/live/">
-    <img src="assets/sonar-ping.gif" width="760" alt="A ping sweeps the shaft, enemies light up red through the walls, then cool down to ghost markers">
+    <img src="assets/sonar-ping.webp" width="900" alt="A ping sweeps the shaft, enemies light up red through the walls, then cool down to ghost markers">
   </a>
 </p>
 
@@ -25,7 +23,10 @@ blips inside a big blue sensor sphere. Red dots crawl in from the edge of the ma
 fight is one picture, in 3D, with altitude stalks. You stop being a pilot and start being an admiral.
 
 That was the **Sensors Manager** in Homeworld 2. For a lot of us it was the moment space games
-started feeling *tactical*.
+started feeling *tactical*. If you want to relive it, the boxed
+[Homeworld 2 Gameplay Guide](https://www.moddb.com/games/homeworld-2/downloads/homeworld2-manual-pdf)
+covers it on pp. 38–39, and its Sensors Ping on p. 30 is "best used in the Sensor Manager". Some things
+don't change. <sub>(© 2003 Sierra Entertainment. A community mirror, linked for reference.)</sub>
 
 Now it's 2026, and we're flying gunships through the shafts of an ancient megastructure in
 **Citadel**. The beta already gives us a **Sonar Ping** module: a sensor boost, a wave through
@@ -45,6 +46,16 @@ It's in beta now. Come say hi on [Discord](https://discord.gg/thecitadel).
 
 <p align="center">
   <img src="assets/hero.png" width="900" alt="Sonar map a few seconds after a ping: blueprint walls, squad in green, three enemies in red through walls">
+</p>
+
+<p align="center">
+  <img src="assets/wave.png" width="32%" alt="Ping wave sketching walls">
+  <img src="assets/cooling.png" width="32%" alt="Enemy markers cooling into ghosts">
+  <img src="assets/flight.png" width="32%" alt="Flight view: ALPHA up close with a cooling enemy marker">
+</p>
+
+<p align="center">
+  <a href="https://noname9006.github.io/citadel-sonarmap/live/"><img src="assets/controls.png" width="740" alt="Controls. Sonar: F ping, M sonar map or flight view, Space pause. Flight: Shift thrust, A D yaw, W S pitch. Camera: click to focus, drag to orbit, wheel to zoom."></a>
 </p>
 
 Press **F** to ping, then **M** for the map. The camera leaves the cockpit and you see the area
@@ -98,35 +109,6 @@ More ideas, from "easy win" to "dreaming out loud":
 The design rule behind all of it: **the map doesn't change the balance.** It turns information the
 ping already gives you into something you can still use after the six seconds are over.
 
-## More screenshots
-
-<p align="center">
-  <img src="assets/wave.png" width="32%" alt="Ping wave sketching walls">
-  <img src="assets/cooling.png" width="32%" alt="Enemy markers cooling into ghosts">
-  <img src="assets/flight.png" width="32%" alt="Flight view with ghost markers">
-</p>
-
-## Try it
-
-The prototype runs in the browser. No build, no install:
-**[noname9006.github.io/citadel-sonarmap/live](https://noname9006.github.io/citadel-sonarmap/live/)**
-
-<p align="center">
-  <img src="assets/controls.png" width="740" alt="Controls. Sonar: F ping, M sonar map or flight view, Space pause. Flight: Shift thrust, A D yaw, W S pitch. Camera: click to focus, drag to orbit, wheel to zoom.">
-</p>
-
-## Homework for the nostalgic
-
-The **Homeworld 2 Gameplay Guide** (the manual that came in the box) covers the Sensors Manager on
-pp. 38–39. Sensors Ping is on p. 30: "Best used in the Sensor Manager". Some things don't change.
-
-- Mirror on ModDB: [homeworld2 manual pdf](https://www.moddb.com/games/homeworld-2/downloads/homeworld2-manual-pdf)
-
-**About the license:** there's no official online copy of the manual. Steam and GOG don't ship one
-with the Remastered Collection, and the ModDB file is a community mirror. The manual is **not**
-open-licensed. The PDF itself says it is a copyrighted work of Sierra Entertainment (2003) and
-falls under the game's EULA. It isn't included in this repo. It's linked here for reference only.
-
 ## Disclaimer
 
 This is an unofficial fan concept. It isn't made, endorsed or reviewed by the Citadel team.
@@ -137,7 +119,7 @@ and they may change.
 ## License
 
 The code in this repository is under the [MIT License](LICENSE).
-The MIT license doesn't cover third-party material: the Citadel logo, wordmark, font and kill-cam footage in `assets/header.jpg` and `assets/btn-*.png`,
+The MIT license doesn't cover third-party material: the Citadel logo, wordmark, font and artwork in `assets/header.webp` and `assets/btn-*.png`,
 the reference images in `ref/`, and anything from Homeworld. Those stay with their owners.
 
 <p align="center"><sub>GLHF, and may your ghosts always be grey.</sub></p>
