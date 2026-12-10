@@ -1,0 +1,25 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="96"
+  height="96"
+  viewBox="0 0 96 96"
+  role="img"
+  aria-label="Citadel"
+>
+  <style>
+    .mark {
+      fill: #111;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .mark {
+        fill: #f8f5ec;
+      }
+    }
+  </style>
+  <path class="mark" d="M8 8H24.1006V34.6667H8V8Z" />
+  <path class="mark" d="M24.1006 34.6667H40.2013V88H24.1006V34.6667Z" />
+  <path class="mark" d="M40.2013 8H56.3019V34.6667H40.2013V8Z" />
+  <path class="mark" d="M56.3019 34.6667H72.4025V88H56.3019V34.6667Z" />
+  <path class="mark" d="M71.8994 8H88V34.6667H71.8994V8Z" />
+</svg>
