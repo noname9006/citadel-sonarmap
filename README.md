@@ -81,6 +81,8 @@ around you as a 3D blueprint:
 
 ## Ideas: what Sonar Ping could grow into
 
+<img src="assets/sonar-ping-icon.png" align="right" width="120" alt="Sonar Ping module icon">
+
 The current module, using the timings from the **[Citadel wiki](https://wiki.thecitadel.com)**:
 
 | Sonar Ping today | What the map adds |
@@ -122,7 +124,7 @@ and they may change.
 ## License
 
 The code in this repository is under the [MIT License](LICENSE).
-The MIT license doesn't cover third-party material: the Citadel logo, wordmark, font and artwork in `assets/header.webp` and `assets/btn-*.png`,
+The MIT license doesn't cover third-party material: the Citadel logo, wordmark, font and artwork in `assets/header.webp` and `assets/btn-*.png`, the Sonar Ping icon from the Citadel wiki,
 the reference images in `ref/`, and anything from Homeworld. Those stay with their owners.
 
 <p align="center"><sub>GLHF, and may your ghosts always be grey.</sub></p>
