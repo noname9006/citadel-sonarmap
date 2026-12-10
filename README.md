@@ -1,18 +1,29 @@
 <p align="center">
-  <img src="assets/citadel-icon.svg" width="96" alt="Citadel">
+  <a href="https://www.thecitadel.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/citadel-banner-dark.png">
+      <img src="assets/citadel-banner-light.png" width="420" alt="Citadel">
+    </picture>
+  </a>
 </p>
 
-<h1 align="center">Citadel Sonar Map</h1>
+<h1 align="center">Sonar Map</h1>
 
 <p align="center">
-  <i>A Homeworld 2 Sensors Manager for the Sonar Ping module in <a href="https://www.thecitadel.com/">Citadel</a>.</i><br>
-  <a href="https://noname9006.github.io/citadel-sonarmap/live/"><b>▶ Play the live prototype</b></a> ·
-  <a href="https://noname9006.github.io/citadel-sonarmap/">Concept page</a> ·
-  <a href="https://discord.gg/thecitadel">Citadel Discord</a>
+  <b>A Homeworld&nbsp;2-style Sensors Manager for the Sonar Ping module</b><br>
+  <sub>Unofficial fan concept · playable in the browser</sub>
 </p>
 
 <p align="center">
-  <img src="assets/sonar-ping.gif" width="760" alt="A ping sweeps the shaft, enemies light up red through the walls, then cool down to ghost markers">
+  <a href="https://www.thecitadel.com/"><img src="https://img.shields.io/badge/Citadel-thecitadel.com-f29a2e?style=for-the-badge&labelColor=0e1719" alt="Citadel website"></a>
+  <a href="https://discord.gg/thecitadel"><img src="https://img.shields.io/badge/Discord-thecitadel-86ded3?style=for-the-badge&logo=discord&logoColor=86ded3&labelColor=0e1719" alt="Citadel Discord"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8ea4a1?style=for-the-badge&labelColor=0e1719" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://noname9006.github.io/citadel-sonarmap/live/">
+    <img src="assets/sonar-flight.gif" width="760" alt="ALPHA flies through the shaft while the camera slowly orbits, then pings and the tactical sonar map opens">
+  </a>
 </p>
 
 ---
@@ -99,51 +110,20 @@ ping already gives you into something you can still use after the six seconds ar
 
 ## More screenshots
 
-| Wave going out | Contacts cooling down | Flight view with markers |
-|---|---|---|
-| <img src="assets/wave.png" alt="Ping wave sketching walls"> | <img src="assets/cooling.png" alt="Enemy markers turning into ghosts"> | <img src="assets/flight.png" alt="Cockpit view with ghost markers"> |
+<p align="center">
+  <img src="assets/wave.png" width="32%" alt="Ping wave sketching walls">
+  <img src="assets/cooling.png" width="32%" alt="Enemy markers cooling into ghosts">
+  <img src="assets/flight.png" width="32%" alt="Flight view with ghost markers">
+</p>
 
 ## Try it
 
-The prototype runs in a browser. No build, no install.
-
+The prototype runs in the browser. No build, no install:
 **[noname9006.github.io/citadel-sonarmap/live](https://noname9006.github.io/citadel-sonarmap/live/)**
 
-| Key | Action |
-|---|---|
-| Click the map | Focus it |
-| **F** | Sonar Ping |
-| **M** | Switch between sonar map and flight view |
-| **Shift** | Thrust |
-| ← → / A D | Yaw |
-| ↑ ↓ / W S | Pitch (full loops allowed) |
-| Drag / wheel | Orbit / zoom |
-| Space | Pause |
-
-Things to try:
-
-- **Ping, then wait.** Walls light up out to 6.7 km, enemies glow red, then freeze and turn grey.
-  The ping is ready again at 26 s.
-- **Fly away from the walls you scanned.** They stay on the map, blurred.
-- **Watch HOTEL.** The Skoll cloaks every 30 s and leaves only a cooling ghost.
-- **Watch the squad list** flip between `CALM`, `ENGAGING` and `TARGETED` as enemies close in.
-
-To run it locally, serve the folder with any static server:
-
-```powershell
-python -m http.server 8000
-```
-
-Then open `http://localhost:8000/live/`.
-
-## What's in here
-
-```
-index.html        concept page: how the map fits the Sonar Ping module
-live/index.html   playable prototype (canvas 2D map + three.js flight view)
-ref/              reference images used on the concept page
-assets/           README images and the Citadel logo
-```
+<p align="center">
+  <img src="assets/controls.png" width="740" alt="Controls. Sonar: F ping, M sonar map or flight view, Space pause. Flight: Shift thrust, A D yaw, W S pitch. Camera: click to focus, drag to orbit, wheel to zoom.">
+</p>
 
 ## Homework for the nostalgic
 
@@ -160,14 +140,14 @@ falls under the game's EULA. It isn't included in this repo. It's linked here fo
 ## Disclaimer
 
 This is an unofficial fan concept. It isn't made, endorsed or reviewed by the Citadel team.
-"Citadel" and the Citadel logo belong to their owners. Homeworld is a trademark of its respective
+"Citadel", the Citadel logo and wordmark belong to their owners. Homeworld is a trademark of its respective
 owners. The ships, timings and locations in the prototype come from the public beta and the wiki,
 and they may change.
 
 ## License
 
 The code in this repository is under the [MIT License](LICENSE).
-The MIT license doesn't cover third-party material: the Citadel logo (`assets/citadel-icon.*`),
+The MIT license doesn't cover third-party material: the Citadel logo and wordmark (`assets/citadel-icon.*`, `assets/citadel-banner-*`),
 the reference images in `ref/`, and anything from Homeworld. Those stay with their owners.
 
 <p align="center"><sub>GLHF, and may your ghosts always be grey.</sub></p>
