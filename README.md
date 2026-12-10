@@ -1,24 +1,14 @@
 <p align="center">
-  <a href="https://www.thecitadel.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/citadel-banner-dark.png">
-      <img src="assets/citadel-banner-light.png" width="420" alt="Citadel">
-    </picture>
-  </a>
-</p>
-
-<h1 align="center">Sonar Map</h1>
-
-<p align="center">
-  <b>A Homeworld&nbsp;2-style Sensors Manager for the Sonar Ping module</b><br>
-  <sub>Unofficial fan concept · playable in the browser</sub>
+  <a href="https://www.thecitadel.com/"><img src="assets/header.jpg" width="100%" alt="Citadel · Sonar Map: a Homeworld 2-style Sensors Manager for the Sonar Ping module"></a>
 </p>
 
 <p align="center">
-  <a href="https://noname9006.github.io/citadel-sonarmap/live/"><img src="https://img.shields.io/badge/%E2%96%B6%20Play-Simulation-f7ad54?style=for-the-badge&labelColor=070707" alt="Play the simulation"></a>
-  <a href="https://www.thecitadel.com/"><img src="https://img.shields.io/badge/Citadel-thecitadel.com-f8f5ec?style=for-the-badge&labelColor=070707" alt="Citadel website"></a>
-  <a href="https://discord.gg/thecitadel"><img src="https://img.shields.io/badge/Discord-thecitadel-f8f5ec?style=for-the-badge&logo=discord&logoColor=f7ad54&labelColor=070707" alt="Citadel Discord"></a>
+  <a href="https://noname9006.github.io/citadel-sonarmap/live/"><img src="assets/btn-play.png" height="42" alt="Play simulation"></a>
+  <a href="https://www.thecitadel.com/"><img src="assets/btn-site.png" height="42" alt="thecitadel.com"></a>
+  <a href="https://discord.gg/thecitadel"><img src="assets/btn-discord.png" height="42" alt="Citadel Discord"></a>
 </p>
+
+<p align="center"><sub>Unofficial fan concept · playable in the browser</sub></p>
 
 <p align="center">
   <a href="https://noname9006.github.io/citadel-sonarmap/live/">
@@ -140,14 +130,14 @@ falls under the game's EULA. It isn't included in this repo. It's linked here fo
 ## Disclaimer
 
 This is an unofficial fan concept. It isn't made, endorsed or reviewed by the Citadel team.
-"Citadel", the Citadel logo and wordmark belong to their owners. Homeworld is a trademark of its respective
+"Citadel", the Citadel logo, wordmark and site artwork belong to their owners. Homeworld is a trademark of its respective
 owners. The ships, timings and locations in the prototype come from the public beta and the wiki,
 and they may change.
 
 ## License
 
 The code in this repository is under the [MIT License](LICENSE).
-The MIT license doesn't cover third-party material: the Citadel logo and wordmark (`assets/citadel-icon.*`, `assets/citadel-banner-*`),
+The MIT license doesn't cover third-party material: the Citadel logo, wordmark, font and kill-cam footage in `assets/header.jpg` and `assets/btn-*.png`,
 the reference images in `ref/`, and anything from Homeworld. Those stay with their owners.
 
 <p align="center"><sub>GLHF, and may your ghosts always be grey.</sub></p>
