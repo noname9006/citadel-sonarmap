@@ -81,9 +81,9 @@ around you as a 3D blueprint:
 
 ## Ideas: what Sonar Ping could grow into
 
-<img src="assets/sonar-ping-icon.png" align="right" width="120" alt="Sonar Ping module icon">
+<a href="https://wiki.thecitadel.com/wiki/Sonar_Ping"><img src="assets/sonar-ping-icon.png" align="right" width="120" alt="Sonar Ping module icon"></a>
 
-The current module, using the timings from the **[Citadel wiki](https://wiki.thecitadel.com)**:
+The current module, using the timings from its **[Citadel wiki page](https://wiki.thecitadel.com/wiki/Sonar_Ping)**:
 
 | Sonar Ping today | What the map adds |
 |---|---|
