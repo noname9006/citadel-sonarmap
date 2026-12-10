@@ -87,7 +87,7 @@ The current module, using the timings from the **[Citadel wiki](https://wiki.the
 |---|---|
 | Sensor boost 6 s, +67% (Seraph 4.01 → 6.7 km) | The wave draws the walls it reaches |
 | Reveal for 6 s after the cycle ends | Enemies glow red through walls |
-| Cooldown 20 s after deactivation | Markers cool from red to grey. Grey means the ping is ready |
+| Cooldown 20 s after deactivation | Markers cool from red to grey |
 | Heat: 20 GJ once + 4 GJ/s | No change. The map itself costs nothing |
 | Enemy drops out of sight | A ghost marker stays where it was last seen |
 | Cloaked ships are not revealed | Not on the map either |
