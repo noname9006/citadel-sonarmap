@@ -8,6 +8,8 @@
   <a href="https://discord.gg/thecitadel"><img src="assets/btn-discord.png" height="46" alt="Citadel Discord"></a>
 </p>
 
+<br>
+
 <p align="center">
   <a href="https://noname9006.github.io/citadel-sonarmap/live/">
     <img src="assets/sonar-ping.webp" width="900" alt="A ping sweeps the shaft, enemies light up red through the walls, then cool down to ghost markers">
@@ -26,7 +28,9 @@ That was the **Sensors Manager** in Homeworld 2. For a lot of us it was the mome
 started feeling *tactical*. If you want to relive it, the boxed
 [Homeworld 2 Gameplay Guide](https://www.moddb.com/games/homeworld-2/downloads/homeworld2-manual-pdf)
 covers it on pp. 38–39, and its Sensors Ping on p. 30 is "best used in the Sensor Manager". Some things
-don't change. <sub>(© 2003 Sierra Entertainment. A community mirror, linked for reference.)</sub>
+don't change.
+
+<sub>© 2003 Sierra Entertainment. A community mirror, linked for reference.</sub>
 
 Now it's 2026, and we're flying gunships through the shafts of an ancient megastructure in
 **Citadel**. The beta already gives us a **Sonar Ping** module: a sensor boost, a wave through
