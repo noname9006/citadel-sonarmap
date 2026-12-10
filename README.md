@@ -41,9 +41,9 @@ powers. The map only shows what the ping already heard, and it remembers it for 
 
 ## What is Citadel?
 
-[Citadel](https://www.thecitadel.com/) is a hardcore gunship micro-MMO with permadeath, full loot
+**[Citadel](https://www.thecitadel.com/)** is a hardcore gunship micro-MMO with permadeath, full loot
 and a real-money economy. You fly your ship through an ancient megastructure that keeps growing.
-It's in beta now. Come say hi on [Discord](https://discord.gg/thecitadel).
+It's in beta now. Come say hi on **[Discord](https://discord.gg/thecitadel)**.
 
 ## The idea in one screen
 
@@ -81,7 +81,7 @@ around you as a 3D blueprint:
 
 ## Ideas: what Sonar Ping could grow into
 
-The current module, using the timings from the [Citadel wiki](https://wiki.thecitadel.com):
+The current module, using the timings from the **[Citadel wiki](https://wiki.thecitadel.com)**:
 
 | Sonar Ping today | What the map adds |
 |---|---|
