@@ -15,14 +15,14 @@
 </p>
 
 <p align="center">
-  <a href="https://www.thecitadel.com/"><img src="https://img.shields.io/badge/Citadel-thecitadel.com-f29a2e?style=for-the-badge&labelColor=0e1719" alt="Citadel website"></a>
-  <a href="https://discord.gg/thecitadel"><img src="https://img.shields.io/badge/Discord-thecitadel-86ded3?style=for-the-badge&logo=discord&logoColor=86ded3&labelColor=0e1719" alt="Citadel Discord"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8ea4a1?style=for-the-badge&labelColor=0e1719" alt="MIT license"></a>
+  <a href="https://noname9006.github.io/citadel-sonarmap/live/"><img src="https://img.shields.io/badge/%E2%96%B6%20Play-Simulation-f7ad54?style=for-the-badge&labelColor=070707" alt="Play the simulation"></a>
+  <a href="https://www.thecitadel.com/"><img src="https://img.shields.io/badge/Citadel-thecitadel.com-f8f5ec?style=for-the-badge&labelColor=070707" alt="Citadel website"></a>
+  <a href="https://discord.gg/thecitadel"><img src="https://img.shields.io/badge/Discord-thecitadel-f8f5ec?style=for-the-badge&logo=discord&logoColor=f7ad54&labelColor=070707" alt="Citadel Discord"></a>
 </p>
 
 <p align="center">
   <a href="https://noname9006.github.io/citadel-sonarmap/live/">
-    <img src="assets/sonar-flight.gif" width="760" alt="ALPHA flies through the shaft while the camera slowly orbits, then pings and the tactical sonar map opens">
+    <img src="assets/sonar-ping.gif" width="760" alt="A ping sweeps the shaft, enemies light up red through the walls, then cool down to ghost markers">
   </a>
 </p>
 
