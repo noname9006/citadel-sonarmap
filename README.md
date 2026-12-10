@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://noname9006.github.io/citadel-sonarmap/live/"><img src="assets/btn-play.png" height="42" alt="Play simulation"></a>
-  <a href="https://www.thecitadel.com/"><img src="assets/btn-site.png" height="42" alt="thecitadel.com"></a>
-  <a href="https://discord.gg/thecitadel"><img src="assets/btn-discord.png" height="42" alt="Citadel Discord"></a>
+  <a href="https://noname9006.github.io/citadel-sonarmap/live/"><img src="assets/btn-play.png" height="46" alt="Play simulation"></a>
+  <a href="https://www.thecitadel.com/"><img src="assets/btn-site.png" height="46" alt="thecitadel.com"></a>
+  <a href="https://discord.gg/thecitadel"><img src="assets/btn-discord.png" height="46" alt="Citadel Discord"></a>
 </p>
 
 <p align="center"><sub>Unofficial fan concept · playable in the browser</sub></p>
