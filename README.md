@@ -28,8 +28,7 @@ That was the **Sensors Manager** in Homeworld 2. For a lot of us it was the mome
 started feeling *tactical*. If you want to relive it, the boxed
 [Homeworld 2 Gameplay Guide](https://www.moddb.com/games/homeworld-2/downloads/homeworld2-manual-pdf)
 covers it on pp. 38–39, and its Sensors Ping on p. 30 is "best used in the Sensor Manager". Some things
-don't change.
-
+don't change.<br>
 <sub>© 2003 Sierra Entertainment. A community mirror, linked for reference.</sub>
 
 Now it's 2026, and we're flying gunships through the shafts of an ancient megastructure in
