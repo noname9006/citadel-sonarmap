@@ -22,7 +22,7 @@
 
 Remember it? A space battlefield with no ground and no "up". A Mothership
 drifting through a starfield painted like a nebula, harvesters stripping asteroids, fighters in
-tight formations, frigates and destroyers flanking in true 3D. And that music: slow, haunting voices over
+tight formations, frigates and destroyers flanking in true 3D. Slow music, synth swells over
 the guns, more like a requiem than a battle march. You'd swing the camera right in to watch a single interceptor dodge flak,
 and that cockpit-close view was half the magic. That was **Homeworld 2**.
 
