@@ -22,8 +22,8 @@
 
 Remember it? **Homeworld 2**: a space battlefield with no ground and no "up". A Mothership
 drifting through a starfield painted like a nebula, harvesters stripping asteroids, fighters in
-tight formations, frigates and destroyers flanking in true 3D, all under Paul Ruskay's haunting,
-choir-soaked score. You'd swing the camera right in to watch a single interceptor dodge flak,
+tight formations, frigates and destroyers flanking in true 3D. And that music: slow, haunting voices over
+the guns, more like a requiem than a battle march. You'd swing the camera right in to watch a single interceptor dodge flak,
 and that cockpit-close view was half the magic.
 
 Then the battle got too big to follow from up close, and you hit Space. The music swells, the camera
