@@ -352,7 +352,7 @@ function render(){
     drawMap();
   } else renderFlight();
   drawHud();
-  if(document.activeElement!==cv){const hy=H-35/cssK-15;ctx.fillStyle=C.panel;ctx.globalAlpha=.92;ctx.fillRect(W-400,hy,300,30);ctx.globalAlpha=1;ctx.strokeStyle=C.amber;ctx.lineWidth=1;ctx.strokeRect(W-400,hy,300,30);txt("CLICK THE MAP TO TAKE THE KEYS",W-250,hy+20,11.5,600,C.amber,"center");}
+  if(document.activeElement!==cv){const hh=34/cssK,hy=H-35/cssK-hh/2;ctx.fillStyle=C.panel;ctx.globalAlpha=.92;ctx.fillRect(W-400,hy,300,hh);ctx.globalAlpha=1;ctx.strokeStyle=C.amber;ctx.lineWidth=1;ctx.strokeRect(W-400,hy,300,hh);txt("CLICK THE MAP TO TAKE THE KEYS",W-250,hy+hh/2+4,11.5,600,C.amber,"center");}
 }
 
 /* ---------- ship models: rough block versions of the wiki renders (+z is the nose, km) ---------- */
