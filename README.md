@@ -59,9 +59,9 @@ It's in beta now. Come say hi on **[Discord](https://discord.gg/thecitadel)**.
 </p>
 
 <p align="center">
-  <img src="assets/wave.png" width="32%" alt="Ping wave sketching walls">
-  <img src="assets/cooling.png" width="32%" alt="Enemy markers cooling into ghosts">
-  <img src="assets/flight.png" width="32%" alt="Flight view: ALPHA up close with a cooling enemy marker">
+  <img src="assets/wave.png" width="32%" alt="Top-down: the ping wave sketching the shaft">
+  <img src="assets/cooling.png" width="32%" alt="Low close-up: an enemy revealed through a wall">
+  <img src="assets/flight.png" width="32%" alt="Flight view from above: ALPHA in the shaft">
 </p>
 
 <p align="center">
