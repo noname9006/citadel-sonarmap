@@ -20,11 +20,18 @@
 
 ## Fall 2003. You hit Space.
 
-Remember it? The battle music swells, the camera pulls all the way back, and your fleet turns into green
-blips inside a big blue sensor sphere. Red dots crawl in from the edge of the map. The whole
-fight is one picture, in 3D, with altitude stalks. You stop being a pilot and start being an admiral.
+Remember **Homeworld 2**? A real-time strategy game with no ground and no "up". A Mothership
+drifting through a starfield painted like a nebula, harvesters stripping asteroids, fighters in
+tight formations, frigates and destroyers flanking in true 3D. Your fleet carried over from one
+mission to the next, so every ship you lost stayed lost. You'd swing the camera right in to watch
+a single interceptor dodge flak, and that cockpit-close view was half the magic.
 
-That was the **Sensors Manager** in Homeworld 2. For a lot of us it was the moment space games
+Then the battle got too big to follow from up close, and you hit Space. The music swells, the camera
+pulls all the way back, and your fleet turns into green blips inside a big blue sensor sphere.
+Red dots crawl in from the edge of the map. The whole fight is one picture, in 3D, with altitude
+stalks. You stop being a pilot and start being an admiral.
+
+That was the **Sensors Manager**. For a lot of us it was the moment space games
 started feeling *tactical*. If you want to relive it, the boxed
 [Homeworld 2 Gameplay Guide](https://www.moddb.com/games/homeworld-2/downloads/homeworld2-manual-pdf)
 covers it on pp. 38–39, and its Sensors Ping on p. 30 is "best used in the Sensor Manager". Some things
