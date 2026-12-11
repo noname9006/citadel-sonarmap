@@ -38,6 +38,8 @@ p{margin:0}
 .controls button.ready{animation:pingpulse 1.6s ease-out infinite;background:#2a1c0c}
 @media (prefers-reduced-motion:reduce){.controls button.ready{animation:none}}
 #cv:active{cursor:grabbing}
+.stage:fullscreen{display:flex;align-items:center;justify-content:center;background:var(--void);border:0;overflow:hidden}
+.stage:fullscreen .vp{min-width:0;width:min(100vw,calc(100vh*16/9))}
 #cv:focus-visible{box-shadow:inset 0 0 0 2px var(--amber)}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .controls button,.controls select{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:var(--panel);
@@ -78,6 +80,7 @@ ul b{color:var(--text);font-weight:600}
   <input type="range" id="b-speed" min="0.25" max="3" step="0.25" value="1"><output id="speed-out" for="b-speed">1×</output>
   <button id="b-view">Reset view</button>
   <button id="b-reset">Restart</button>
+  <button id="b-full" aria-pressed="false">Fullscreen <span class="k">G</span></button>
   <span class="sp"></span>
 </div>
 <div class="keys">
@@ -88,6 +91,7 @@ ul b{color:var(--text);font-weight:600}
   <span><span class="k">M</span> sonar map / flight view</span>
   <span><span class="k">Drag</span> orbit</span>
   <span><span class="k">Wheel</span> zoom</span>
+  <span><span class="k">G</span> fullscreen</span>
 </div>
 
 <div class="cols">
@@ -195,6 +199,7 @@ cv.addEventListener("keydown",e=>{
   const c=e.code;
   if(c==="KeyF"){firePing();return;}
   if(c==="KeyM"){toggleMap();return;}
+  if(c==="KeyG"){toggleFull();return;}
   if(c==="Space"){e.preventDefault();togglePause();return;}
   const k=KEYMAP[c]; if(!k)return;
   e.preventDefault(); keys.add(k);
@@ -218,6 +223,10 @@ document.getElementById("b-ping").onclick=()=>{firePing();cv.focus();};
 document.getElementById("b-map").onclick=()=>{toggleMap();cv.focus();};
 document.getElementById("b-pause").onclick=()=>{togglePause();cv.focus();};
 document.getElementById("b-speed").oninput=e=>{sim.speed=+e.target.value;document.getElementById("speed-out").textContent=sim.speed+"×";};
+const stageEl=document.querySelector(".stage"),fullBtn=document.getElementById("b-full");
+function toggleFull(){if(document.fullscreenElement)document.exitFullscreen();else if(stageEl.requestFullscreen)stageEl.requestFullscreen().then(()=>cv.focus()).catch(()=>{});}
+document.addEventListener("fullscreenchange",()=>{fullBtn.setAttribute("aria-pressed",String(!!document.fullscreenElement));requestAnimationFrame(resize);});
+fullBtn.onclick=toggleFull;
 document.getElementById("b-view").onclick=()=>{cam.yaw=-28*Math.PI/180;cam.pitch=27*Math.PI/180;cam.D=23;fly.yaw=0;fly.pitch=.22;fly.dist=4;cv.focus();};
 document.getElementById("b-reset").onclick=()=>{reset();syncView();cv.focus();};
 
