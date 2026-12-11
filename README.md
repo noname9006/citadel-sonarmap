@@ -34,8 +34,8 @@ stalks. You stop being a pilot and start being an admiral.
 That was the **Sensors Manager**. For a lot of us it was the moment space games
 started feeling *tactical*. If you want to relive it, the boxed
 [Homeworld 2 Gameplay Guide](https://www.moddb.com/games/homeworld-2/downloads/homeworld2-manual-pdf)
-covers it on pp. 38–39, and its Sensors Ping on p. 30 is "best used in the Sensor Manager". Some things
-don't change.<br>
+covers it on pp. 38–39. And on p. 30 there's an ability called **Sensors Ping**: it lifts the fog
+of war for a moment, and the guide says it's "best used in the Sensor Manager". Some things don't change.<br>
 <sub>© 2003 Sierra Entertainment. A community mirror, linked for reference.</sub>
 
 Now it's 2026, and we're flying gunships through the shafts of an ancient megastructure in
