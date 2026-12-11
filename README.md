@@ -20,11 +20,11 @@
 
 ## Fall 2003. You hit Space.
 
-Remember it? **Homeworld 2**: a space battlefield with no ground and no "up". A Mothership
+Remember it? A space battlefield with no ground and no "up". A Mothership
 drifting through a starfield painted like a nebula, harvesters stripping asteroids, fighters in
 tight formations, frigates and destroyers flanking in true 3D. And that music: slow, haunting voices over
 the guns, more like a requiem than a battle march. You'd swing the camera right in to watch a single interceptor dodge flak,
-and that cockpit-close view was half the magic.
+and that cockpit-close view was half the magic. That was **Homeworld 2**.
 
 Then the battle got too big to follow from up close, and you hit Space. The music swells, the camera
 pulls all the way back, and your fleet turns into green blips inside a big blue sensor sphere.
