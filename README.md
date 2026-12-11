@@ -41,8 +41,8 @@ powers. The map only shows what the ping already heard, and it remembers it for 
 
 ## What is Citadel?
 
-**[Citadel](https://www.thecitadel.com/)** is a hardcore gunship micro-MMO with permadeath, full loot
-and a real-money economy. You fly your ship through an ancient megastructure that keeps growing.
+**[Citadel](https://www.thecitadel.com/)** is a high-stakes gunship sandbox MMO. You fly your ship through
+an ancient megastructure that keeps growing, and every Breach run can cost you the ship and the gear you bring.
 It's in beta now. Come say hi on **[Discord](https://discord.gg/thecitadel)**.
 
 ## The idea in one screen
